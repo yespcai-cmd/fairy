@@ -703,26 +703,6 @@
         <div class="w-full h-full items-center justify-center" style="display:none;">${fallbackHTML}</div>
       </div>`;
     }
-      const isHero = HEROES.some(h => h.id === charObj.id);
-      const sheet = getSpriteSheet(isHero ? 'hero' : 'enemy');
-      if (sheet) {
-        const heroCrop = {
-          hanamiru: [ { pos: '0% 22%', size: '620% 620%' }, { pos: '18% 21%', size: '450% 450%' }, { pos: '42% 14%', size: '230% 230%' } ],
-          sorarun:  [ { pos: '55% 22%', size: '620% 620%' }, { pos: '71% 21%', size: '450% 450%' }, { pos: '96% 14%', size: '230% 230%' } ],
-          kuromya:  [ { pos: '0% 80%', size: '620% 620%' }, { pos: '18% 79%', size: '450% 450%' }, { pos: '42% 72%', size: '230% 230%' } ],
-          mokoron:  [ { pos: '55% 80%', size: '620% 620%' }, { pos: '71% 79%', size: '450% 450%' }, { pos: '96% 72%', size: '230% 230%' } ]
-        };
-        const enemyCrop = {
-          hyakumaru: { pos: '42% 14%', size: '230% 230%' },
-          darkice:   { pos: '96% 14%', size: '230% 230%' },
-          nightmare: { pos: '42% 72%', size: '230% 230%' },
-          leafguard: { pos: '96% 72%', size: '230% 230%' }
-        };
-        const crop = isHero ? heroCrop[charObj.id][stageIdx] : enemyCrop[charObj.id];
-        return `<div class="w-full h-full rounded-[inherit] bg-no-repeat" style="background-image:url('${sheet}');background-size:${crop.size};background-position:${crop.pos};"></div>`;
-      }
-      return `<span class="${sizeClass} select-none">${charObj.emoji}</span>`;
-    }
 
     // --- ホーム・育成・図鑑・ショップ描画 ---
     function renderHome() {
