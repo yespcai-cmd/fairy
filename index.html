@@ -508,7 +508,7 @@
       if (id === 'screen-shop') renderShop();
       if (id === 'screen-settings') updateSpriteStatusText();
     }
-
+    // --- ゲーム進行・画面遷移 ---
     function startGame() {
       loadState();
       playSfx('E5', '8n');
@@ -696,10 +696,8 @@
           })()
         : `<span class="${sizeClass} select-none">${charObj.emoji}</span>`;
 
-      // GitHub Pages の images/ フォルダに画像があれば優先表示し、なければフォールバック表示
       return `<div class="w-full h-full rounded-[inherit] overflow-hidden flex items-center justify-center relative">
-        <img src="${githubPath}" alt="${charObj.name}" class="w-full h-full object-contain"
-          onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
+        <img src="${githubPath}" alt="${charObj.name}" class="w-full h-full object-contain" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
         <div class="w-full h-full items-center justify-center" style="display:none;">${fallbackHTML}</div>
       </div>`;
     }
