@@ -504,6 +504,7 @@
     function createDefaultState() {
       const heroes = {};
       const discovered = {};
+      const enemyStages = {};
       HEROES.forEach(h => {
         heroes[h.id] = {
           level: 1, exp: 0, mp: 30, bond: 10, stage: 0,
@@ -513,12 +514,16 @@
         };
         discovered[`${h.id}_0`] = true; // ようせい期は最初から図鑑に登録
       });
+      ENEMIES.forEach(e => {
+        enemyStages[e.id] = 0; // 敵も最初はようせい期から登場
+      });
       return {
         selectedHero: 'hanamiru',
         difficulty: 1,
         coins: 100,
         items: { potion: 2 },
         heroes,
+        enemyStages,
         discovered
       };
     }
@@ -539,6 +544,10 @@
           const parsed = JSON.parse(raw);
           state = { ...createDefaultState(), ...parsed };
           if (!state.discovered) state.discovered = {};
+          if (!state.enemyStages) state.enemyStages = {};
+          ENEMIES.forEach(e => {
+            if (typeof state.enemyStages[e.id] !== 'number') state.enemyStages[e.id] = 0;
+          });
           // 既存セーブデータでも現在の段階までは図鑑解放済みにし、新項目を補完
           HEROES.forEach(h => {
             if (!state.heroes[h.id]) {
@@ -1034,12 +1043,16 @@
         <button onclick="setDifficulty(${i})" class="py-1.5 rounded-xl text-[10px] font-black ${i === state.difficulty ? 'bg-purple-500 text-white' : 'bg-purple-50 text-purple-700'}">
           ${d.label}
         </button>`).join('');
-      document.getElementById('boss-list').innerHTML = ENEMIES.map(e => `
+      document.getElementById('boss-list').innerHTML = ENEMIES.map(e => {
+        const eStage = (state.enemyStages && typeof state.enemyStages[e.id] === 'number') ? state.enemyStages[e.id] : 0;
+        return `
         <button onclick="startBattle('${e.id}')" class="btn-candy glass-card rounded-2xl p-3 text-center space-y-1">
-          <div class="w-16 h-16 mx-auto rounded-2xl bg-purple-50 overflow-hidden flex items-center justify-center">${getCharVisualHTML(e, 2, 'text-3xl')}</div>
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-purple-50 overflow-hidden flex items-center justify-center">${getCharVisualHTML(e, eStage, 'text-3xl')}</div>
+          <div class="inline-block text-[9px] font-black px-2 py-0.5 rounded-full bg-purple-100 text-purple-600">${STAGE_NAMES[eStage]}</div>
           <div class="font-black text-sm text-purple-700">${e.name}</div>
           <div class="text-[10px] font-bold text-rose-500">妨害: ${e.hazardName}</div>
-        </button>`).join('');
+        </button>`;
+      }).join('');
     }
 
     function setDifficulty(i) {
@@ -1051,11 +1064,13 @@
     function startBattle(enemyId) {
       const boss = ENEMIES.find(e => e.id === enemyId);
       const diff = DIFFICULTIES[state.difficulty];
-      // バトルで出会ったボスの変身後カードを図鑑に記録
-      markDiscovered(boss.id, 2);
+      const bossStage = (state.enemyStages && typeof state.enemyStages[boss.id] === 'number') ? state.enemyStages[boss.id] : 0;
+      // バトルで出会ったボスの現在の段階を図鑑に記録
+      markDiscovered(boss.id, bossStage);
       saveState();
       battle = {
         boss,
+        bossStage,
         bossHp: diff.bossHp,
         maxBossHp: diff.bossHp,
         diff,
@@ -1073,7 +1088,7 @@
       showScreen('screen-puzzle');
       document.getElementById('battle-hero-icon').innerHTML = getCharVisualHTML(heroObj, heroData.stage, 'text-2xl');
       document.getElementById('battle-hero-name').textContent = heroObj.name;
-      document.getElementById('battle-boss-icon').innerHTML = getCharVisualHTML(boss, 2, 'text-2xl');
+      document.getElementById('battle-boss-icon').innerHTML = getCharVisualHTML(boss, bossStage, 'text-2xl');
       document.getElementById('battle-boss-name').textContent = boss.name;
       renderBattleUI();
       clearInterval(fallTimer);
@@ -1311,8 +1326,25 @@
       battle.active = false;
       clearInterval(fallTimer);
       clearInterval(attackTimer);
+      const bossId = battle.boss.id;
       const bossName = battle.boss.name;
       battle = null;
+
+      // パズルバトルを1回経験したら、ユーザーの段階まで敵も進化させる
+      const heroDataForEnemy = state.heroes[state.selectedHero];
+      if (!state.enemyStages) state.enemyStages = {};
+      const currentEnemyStage = state.enemyStages[bossId] || 0;
+      const targetEnemyStage = heroDataForEnemy.stage;
+      let enemyEvolvedMsg = '';
+      if (targetEnemyStage > currentEnemyStage) {
+        state.enemyStages[bossId] = targetEnemyStage;
+        for (let s = currentEnemyStage; s <= targetEnemyStage; s++) {
+          markDiscovered(bossId, s);
+        }
+        enemyEvolvedMsg = `\n👿 ${bossName}も【${STAGE_NAMES[targetEnemyStage]}】に進化したよ！`;
+      }
+      saveState();
+
       if (quit) {
         showScreen('screen-home');
         return;
@@ -1346,12 +1378,12 @@
         saveState();
         playSfx('C6', '4n');
         if (evolved) {
-          showModal('✨', '進化の宝石でしんか！', `${bossName}をたおして\n「進化の宝石」をゲット！\n\n${h.name}が【${STAGE_NAMES[data.stage]}】に進化したよ！\n🪙 +60 / EXP +50`);
+          showModal('✨', '進化の宝石でしんか！', `${bossName}をたおして\n「進化の宝石」をゲット！\n\n${h.name}が【${STAGE_NAMES[data.stage]}】に進化したよ！\n🪙 +60 / EXP +50${enemyEvolvedMsg}`);
         } else {
-          showModal('🎉', 'しょうり！', `${bossName}をたおしたよ！\n🪙 +60 / EXP +50${gemEventMsg}`);
+          showModal('🎉', 'しょうり！', `${bossName}をたおしたよ！\n🪙 +60 / EXP +50${gemEventMsg}${enemyEvolvedMsg}`);
         }
       } else {
-        showModal('💦', 'ざんねん…', '宝石がいっぱいになっちゃった。\nもういちどちょうせんしよう！');
+        showModal('💦', 'ざんねん…', `宝石がいっぱいになっちゃった。\nもういちどちょうせんしよう！${enemyEvolvedMsg}`);
       }
       showScreen('screen-home');
     }
