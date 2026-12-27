@@ -393,58 +393,6 @@
       <div class="w-10"></div>
     </header>
 
-    <!-- キャラクター画像設定 -->
-    <div class="glass-card rounded-3xl p-4 space-y-3">
-      <h2 class="font-black text-sm text-pink-600">🖼️ キャラクター画像の設定</h2>
-      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-[11px] font-bold text-emerald-800 leading-relaxed">
-        🐙 <b>GitHub Pages モード対応済み！</b><br>
-        リポジトリの <code>images/</code> フォルダに<br>
-        <code>hanamiru_0.png</code> 〜 <code>leafguard_2.png</code> を置くと自動で表示されます。
-      </div>
-      <p class="text-[11px] font-bold text-slate-500">
-        2枚の進化図鑑画像をえらぶと、自動圧縮して保存・表示します。
-      </p>
-      <div class="grid grid-cols-1 gap-2 text-xs font-bold">
-        <label class="block bg-pink-50 border-2 border-dashed border-pink-300 rounded-xl p-2.5 cursor-pointer hover:bg-pink-100 transition text-center">
-          <span class="text-pink-700">🌸 ヒロイン進化図鑑をえらぶ</span>
-          <input type="file" accept="image/*" class="hidden" onchange="loadSpriteSheet('hero', event)" />
-        </label>
-        <label class="block bg-purple-50 border-2 border-dashed border-purple-300 rounded-xl p-2.5 cursor-pointer hover:bg-purple-100 transition text-center">
-          <span class="text-purple-700">👿 悪役モンスター進化図鑑をえらぶ</span>
-          <input type="file" accept="image/*" class="hidden" onchange="loadSpriteSheet('enemy', event)" />
-        </label>
-      </div>
-      <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
-        <span id="sprite-status-text">画像未設定（絵文字モード）</span>
-        <button onclick="clearSpriteSheets()" class="text-rose-500 underline">画像をはずす</button>
-      </div>
-
-      <hr class="border-pink-100" />
-
-      <!-- スプレッドシート（CSV）から個別画像を一括読み込み -->
-      <div class="space-y-2 text-xs font-bold">
-        <div class="font-black text-sky-700">📊 スプレッドシート(CSV)で個別画像を一括設定</div>
-        <p class="text-[11px] text-slate-500 leading-relaxed">
-          <code>キャラID,進化段階(0〜2),画像URL</code> の形式で作成したGoogleスプレッドシート（ウェブに公開・CSV）のURLを貼るか、CSVファイルをえらんでね。
-        </p>
-        <div class="flex gap-1.5">
-          <input id="csv-url-input" type="url" placeholder="https://docs.google.com/spreadsheets/.../pub?output=csv"
-            class="flex-1 min-w-0 px-2.5 py-2 rounded-xl border border-sky-200 bg-sky-50/50 text-[11px] font-bold text-slate-700 focus:outline-none focus:border-sky-400" />
-          <button onclick="loadImageMapFromCsvUrl()" class="btn-candy px-3 py-2 rounded-xl bg-sky-500 text-white font-black text-xs shrink-0">
-            よみこむ
-          </button>
-        </div>
-        <label class="block bg-sky-50 border-2 border-dashed border-sky-300 rounded-xl p-2 cursor-pointer hover:bg-sky-100 transition text-center">
-          <span class="text-sky-700">📄 CSVファイルをえらんで一括設定</span>
-          <input type="file" accept=".csv,text/csv" class="hidden" onchange="loadImageMapFromCsvFile(event)" />
-        </label>
-        <div class="flex items-center justify-between text-[11px] text-slate-500">
-          <span id="csv-map-status-text">個別画像マップ：未設定</span>
-          <button onclick="clearImageMap()" class="text-rose-500 underline">マップを消す</button>
-        </div>
-      </div>
-    </div>
-
     <!-- データ管理 -->
     <div class="glass-card rounded-3xl p-4 space-y-2">
       <h2 class="font-black text-sm text-slate-700">💾 セーブデータ</h2>
@@ -598,7 +546,6 @@
       if (id === 'screen-nurture') renderNurture();
       if (id === 'screen-dex') renderDex();
       if (id === 'screen-shop') renderShop();
-      if (id === 'screen-settings') updateSpriteStatusText();
     }
     // --- ゲーム進行・画面遷移 ---
     function startGame() {
