@@ -392,10 +392,11 @@
       const tabs = document.getElementById('home-partner-tabs');
       tabs.innerHTML = '';
       ALL_CHARS.forEach(c => {
-        if (!state.chars[c.id].owned) return;
+        const cData = state.chars[c.id];
+        if (!cData.owned) return;
         const btn = document.createElement('button');
-        btn.className = `flex-shrink-0 w-14 h-14 rounded-2xl border-2 p-1 bg-white flex flex-col items-center justify-center ${state.activeHero === c.id ? 'border-pink-500 shadow' : 'border-gray-200 opacity-70'}`;
-        btn.innerHTML = `<span class="text-xl">${c.emoji}</span><span class="text-[8px] font-black truncate w-full text-center">${c.name}</span>`;
+        btn.className = `flex-shrink-0 w-16 h-16 rounded-2xl border-2 p-1 bg-white flex flex-col items-center justify-center overflow-hidden ${state.activeHero === c.id ? 'border-pink-500 shadow' : 'border-gray-200 opacity-70'}`;
+        btn.innerHTML = `<div class="w-10 h-10 flex items-center justify-center overflow-hidden">${getCharVisualHTML(c, cData.stage, cData.stage >= 2 ? cData.currentStyle : null, 'w-full h-full')}</div><span class="text-[8px] font-black truncate w-full text-center mt-0.5">${c.name}</span>`;
         btn.onclick = () => { state.activeHero = c.id; renderHome(); };
         tabs.appendChild(btn);
       });
