@@ -428,17 +428,35 @@
       renderNurture();
     }
 
-    function checkEvolution(heroObj, data) {
+    function evolveActiveHero() {
+      const heroObj = ALL_CHARS.find(c => c.id === state.activeHero);
+      const data = state.chars[heroObj.id];
+      if (!data.hasEvoGem) return showMsg('進化するにはパズルバトルで勝利して\n進化ジュエルを手に入れてね！');
       if (data.stage === 0 && data.lvl >= 2) {
         data.stage = 1;
+        data.hasEvoGem = false;
         if (!data.unlockedStages.includes(1)) data.unlockedStages.push(1);
         showMsg(`✨ ${heroObj.name} が「せいちょう期」に進化した！`);
       } else if (data.stage === 1 && data.lvl >= 3) {
         data.stage = 2;
+        data.hasEvoGem = false;
         if (!data.unlockedStages.includes(2)) data.unlockedStages.push(2);
         if (!data.unlockedStyles.includes('idol')) data.unlockedStyles.push('idol');
         data.currentStyle = 'idol';
         showMsg(`👑 ${heroObj.name} が「プリンセス期」に進化した！`);
+      } else {
+        showMsg('まだレベルが足りないよ！育成してレベルを上げよう！');
+      }
+      renderHome();
+    }
+
+    function checkEvolution(heroObj, data) {
+      if ((data.stage === 0 && data.lvl >= 2) || (data.stage === 1 && data.lvl >= 3)) {
+        if (data.hasEvoGem) {
+          evolveActiveHero();
+        } else {
+          showMsg(`✨ 進化の準備ができたよ！\nパズルバトルで勝利して進化ジュエルをゲットしよう！`);
+        }
       }
     }
 
@@ -547,7 +565,7 @@
             <div class="font-black text-sm">${st.emoji} ${st.name}</div>
             <div class="text-[10px] font-bold text-gray-500">${st.trait}</div>
           </div>
-          <button onclick="buyStyle('${st.id}')" class="btn-candy px-3 py-1.5 rounded-xl bg-amber-400 text-white font-black text-xs">🪙 100</button>
+          <button onclick="buyStyle('${st.id}')" class="btn-candy px-3 py-1.5 rounded-xl bg-amber-400 text-white font-black text-xs">🪙 1000</button>
         `;
         list.appendChild(row);
       });
@@ -564,10 +582,10 @@
     }
     function buyStyle(styleId) {
       const data = state.chars[state.activeHero];
-      if (state.coins < 100) return showMsg('コインがたりません！');
+      if (state.coins < 1000) return showMsg('コインがたりません！（1000コイン必要）');
       if (data.stage < 2) return showMsg('プリンセス期に進化すると買えるよ！');
       if (data.unlockedStyles.includes(styleId)) return showMsg('もう持っています！');
-      state.coins -= 100;
+      state.coins -= 1000;
       data.unlockedStyles.push(styleId);
       data.currentStyle = styleId;
       showMsg('スタイルを解放した！');
@@ -975,15 +993,20 @@
       const heroData = state.chars[state.activeHero];
       if (win) {
         state.coins += 50;
+        let gotGemMsg = '';
+        if (heroData.stage < 2 && !heroData.hasEvoGem) {
+          heroData.hasEvoGem = true;
+          gotGemMsg = '\n✨ 進化ジュエルをゲットした！ホームで進化できるよ！';
+        }
         if (bossStage === heroData.stage) {
           const bData = state.chars[boss.id];
           bData.owned = true;
           if (!bData.unlockedStages.includes(bossStage)) bData.unlockedStages.push(bossStage);
           document.getElementById('get-modal-visual').innerHTML = getCharVisualHTML(boss, bossStage, null);
-          document.getElementById('get-modal-msg').textContent = `${boss.name}（${STAGE_NAMES[bossStage]}）をゲットした！`;
+          document.getElementById('get-modal-msg').textContent = `${boss.name}（${STAGE_NAMES[bossStage]}）をゲットした！${gotGemMsg}`;
           document.getElementById('get-modal').classList.remove('hidden');
         } else {
-          showMsg(`勝利！コイン+50！\n（同じ進化段階の相手だとゲットできます）`);
+          showMsg(`勝利！コイン+50！${gotGemMsg}\n（同じ進化段階の相手だとゲットできます）`);
           showScreen('home');
         }
       } else {
