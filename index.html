@@ -186,6 +186,20 @@
     </div>
   </div>
 
+  <!-- 図鑑画像 拡大表示モーダル -->
+  <div id="dex-zoom-modal" onclick="closeDexZoom()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
+    <div onclick="event.stopPropagation()" class="glass-card rounded-3xl p-4 max-w-sm w-full text-center space-y-3 pop-anim">
+      <div id="dex-zoom-visual" class="w-full aspect-square rounded-2xl bg-pink-50 flex items-center justify-center overflow-hidden shadow-inner"></div>
+      <div>
+        <h3 id="dex-zoom-title" class="text-lg font-black text-slate-800">キャラ名</h3>
+        <p id="dex-zoom-subtitle" class="text-xs font-bold text-pink-600 mt-0.5"></p>
+      </div>
+      <button onclick="closeDexZoom()" class="btn-candy w-full py-2.5 rounded-2xl bg-gradient-to-r from-pink-400 to-rose-400 text-white font-black text-sm">
+        とじる
+      </button>
+    </div>
+  </div>
+
   <!-- 1. タイトル画面 -->
   <section id="screen-title" class="screen active justify-center items-center text-center gap-5">
     <div class="float-anim space-y-2">
@@ -193,7 +207,7 @@
       <h1 class="text-4xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-purple-500 to-sky-500 drop-shadow-sm">
         FAIRY WORLD
       </h1>
-      <p class="text-xs font-bold text-slate-600">4人のヒロインを育てて、まほうのパズルでボスに挑もう！</p>
+      <p class="text-xs font-bold text-slate-600">天使や魔族の相棒を育てて、まほうのパズルでバトルしよう！</p>
     </div>
     <div class="w-full max-w-xs space-y-3 mt-2">
       <button onclick="startGame()" class="btn-candy w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-400 via-rose-400 to-pink-500 text-white font-black text-lg">
@@ -220,7 +234,7 @@
       <!-- JSで描画 -->
     </div>
 
-    <!-- ヒロイン切り替え -->
+    <!-- 相棒切り替え（全8体：ゲット済みのみ選択可能） -->
     <div class="grid grid-cols-4 gap-2" id="home-hero-tabs"></div>
 
     <!-- メインメニュー -->
@@ -230,15 +244,15 @@
         <div class="font-black text-sm text-pink-600">いくせい</div>
         <div class="text-[10px] font-bold text-slate-500">おせわ・進化</div>
       </button>
-      <button onclick="startBattleSetup()" class="btn-candy rounded-2xl p-3 text-center bg-gradient-to-br from-purple-500 to-pink-500 text-white border-2 border-white">
+      <button onclick="startRandomBattle()" class="btn-candy rounded-2xl p-3 text-center bg-gradient-to-br from-purple-500 to-pink-500 text-white border-2 border-white">
         <div class="text-2xl mb-1">💎</div>
         <div class="font-black text-sm">パズルバトル</div>
-        <div class="text-[10px] font-bold text-pink-100">ボスに挑む！</div>
+        <div class="text-[10px] font-bold text-pink-100">ランダム対戦！</div>
       </button>
       <button onclick="showScreen('screen-dex')" class="btn-candy glass-card rounded-2xl p-3 text-center">
         <div class="text-2xl mb-1">📖</div>
         <div class="font-black text-sm text-sky-600">ずかん</div>
-        <div class="text-[10px] font-bold text-slate-500">ヒロイン・悪役</div>
+        <div class="text-[10px] font-bold text-slate-500">天使・魔族</div>
       </button>
       <button onclick="showScreen('screen-shop')" class="btn-candy glass-card rounded-2xl p-3 text-center">
         <div class="text-2xl mb-1">🛍️</div>
@@ -294,8 +308,8 @@
     <div class="glass-card rounded-2xl p-2.5 flex items-center justify-between gap-2">
       <!-- 自分（ヒロイン） -->
       <div class="flex flex-col items-center shrink-0">
-        <div id="battle-hero-icon" class="w-11 h-11 rounded-xl overflow-hidden bg-pink-100 border-2 border-pink-300 flex items-center justify-center"></div>
-        <div id="battle-hero-name" class="text-[9px] font-black text-pink-600 mt-0.5 max-w-[48px] truncate">ヒロイン</div>
+        <div id="battle-hero-icon" class="w-16 h-16 rounded-2xl overflow-hidden bg-pink-100 border-2 border-pink-300 flex items-center justify-center shadow-sm"></div>
+        <div id="battle-hero-name" class="text-[9px] font-black text-pink-600 mt-0.5 max-w-[64px] truncate">ヒロイン</div>
       </div>
 
       <div class="text-[10px] font-black text-purple-400 shrink-0">VS</div>
@@ -303,8 +317,8 @@
       <!-- 敵（ボス）＋HPバー＋ダメージ表示 -->
       <div class="flex flex-col items-center shrink-0 relative">
         <div id="battle-dmg-layer" class="pointer-events-none absolute inset-0 z-20"></div>
-        <div id="battle-boss-icon" class="w-11 h-11 rounded-xl overflow-hidden bg-purple-100 border-2 border-purple-300 flex items-center justify-center"></div>
-        <div id="battle-boss-name" class="text-[9px] font-black text-purple-700 mt-0.5 max-w-[52px] truncate">ボス</div>
+        <div id="battle-boss-icon" class="w-24 h-24 rounded-2xl overflow-hidden bg-purple-100 border-2 border-purple-300 flex items-center justify-center shadow-sm"></div>
+        <div id="battle-boss-name" class="text-[10px] font-black text-purple-700 mt-0.5 max-w-[96px] truncate">ボス</div>
       </div>
 
       <div class="flex-1 min-w-0">
@@ -340,12 +354,12 @@
 
     <!-- タッチ操作ボタン -->
     <div class="grid grid-cols-4 gap-2">
-      <button onclick="rotatePair()" class="btn-candy glass-card py-3.5 rounded-2xl font-black text-xl active:bg-pink-100">🔄</button>
-      <button onclick="movePair(-1)" class="btn-candy glass-card py-3.5 rounded-2xl font-black text-xl active:bg-pink-100">⬅️</button>
+      <button onclick="rotatePair()" class="btn-candy glass-card py-3.5 rounded-2xl font-black text-xl active:bg-pink-100">⬆️</button>
       <button onclick="dropPair()" class="btn-candy glass-card py-3.5 rounded-2xl font-black text-xl active:bg-pink-100">⬇️</button>
+      <button onclick="movePair(-1)" class="btn-candy glass-card py-3.5 rounded-2xl font-black text-xl active:bg-pink-100">⬅️</button>
       <button onclick="movePair(1)" class="btn-candy glass-card py-3.5 rounded-2xl font-black text-xl active:bg-pink-100">➡️</button>
     </div>
-    <p class="text-[10px] font-bold text-center text-slate-500 -mt-1">
+    <p class="text-[10px] font-bold text-center text-slate-500 -mt-1 select-none pointer-events-none" style="-webkit-user-select: none; -webkit-touch-callout: none;">
       📱 スワイプで移動・タップで回転 ／ 💻 矢印キーでも操作OK
     </p>
   </section>
@@ -378,7 +392,7 @@
       <div class="glass-card rounded-2xl p-3 flex items-center justify-between">
         <div>
           <div class="font-black text-sm text-pink-700">🎂 ほしぞらケーキ</div>
-          <div class="text-[11px] font-bold text-slate-500">えらんでいるヒロインのEXP+80</div>
+          <div class="text-[11px] font-bold text-slate-500">えらんでいる相棒のEXP+80</div>
         </div>
         <button onclick="buyItem('cake', 80)" class="btn-candy bg-amber-400 text-white font-black text-xs px-3 py-2 rounded-xl">🪙 80</button>
       </div>
@@ -416,31 +430,34 @@
     ];
 
     const ENEMIES = [
-      { id: 'hyakumaru', name: 'ひゃくまる', emoji: '❤️‍🔥', hazard: 'locked', hazardName: 'ハートロック', desc: 'みんなのハートをうばっちゃうの！' },
-      { id: 'darkice', name: 'ダークアイス', emoji: '❄️', hazard: 'frozen', hazardName: '凍結', desc: 'ぜんぶ、こおらせてあげるわ！' },
-      { id: 'nightmare', name: 'ナイトメア', emoji: '🦇', hazard: 'hidden', hazardName: '色隠し', desc: 'ゆめのはじまりはこのあたし…♪' },
-      { id: 'leafguard', name: 'リーフガード', emoji: '🌿', hazard: 'vine', hazardName: 'ツタ巻き', desc: 'この森は、あたしがまもるの！' }
+      { id: 'hyakumaru', name: 'ひゃくまる', emoji: '❤️‍🔥', hazard: 'locked', hazardName: 'ハートロック', magic: 'ハートロック解除', desc: 'みんなのハートをうばっちゃうの！' },
+      { id: 'darkice', name: 'ダークアイス', emoji: '❄️', hazard: 'frozen', hazardName: '凍結', magic: '凍結を解除', desc: 'ぜんぶ、こおらせてあげるわ！' },
+      { id: 'nightmare', name: 'ナイトメア', emoji: '🦇', hazard: 'hidden', hazardName: '色隠し', magic: '色隠しを解除', desc: 'ゆめのはじまりはこのあたし…♪' },
+      { id: 'leafguard', name: 'リーフガード', emoji: '🌿', hazard: 'vine', hazardName: 'ツタ巻き', magic: 'ツタを解除', desc: 'この森は、あたしがまもるの！' }
     ];
 
-    const DIFFICULTIES = [
-      { label: 'はじめて', speed: 1000, bossHp: 120, attackMs: 14000, amount: 2 },
-      { label: 'かんたん', speed: 850, bossHp: 180, attackMs: 11000, amount: 3 },
-      { label: 'ふつう', speed: 700, bossHp: 260, attackMs: 9000, amount: 4 },
-      { label: 'むずかしい', speed: 550, bossHp: 360, attackMs: 7500, amount: 5 },
-      { label: 'チャレンジ', speed: 420, bossHp: 500, attackMs: 6000, amount: 6 }
+    // 天使4キャラ＋魔族4キャラ（全8体）
+    const ALL_CHARS = [
+      ...HEROES.map(h => ({ ...h, faction: 'angel', hazard: 'locked', hazardName: 'ハートロック' })),
+      ...ENEMIES.map(e => ({ ...e, faction: 'demon' }))
     ];
-
     const STAGE_NAMES = ['ようせい期', 'せいちょう期', 'プリンセス期'];
-
     const STYLES = [
-      { id: 'idol',     name: 'アイドル系',       emoji: '🎀', item: 'なし（最初から）',   desc: '大きなリボン・ハート・フリル' },
-      { id: 'princess', name: 'プリンセス系',     emoji: '👑', item: 'ティアラの鍵',       desc: 'ティアラ・バラ・パール' },
-      { id: 'fairy',    name: 'フェアリー系',     emoji: '🧚', item: '妖精の羽ペン',       desc: '花飾り・透け感・妖精の羽' },
-      { id: 'gothic',   name: 'ゴシックロリータ系', emoji: '🖤', item: '黒レースのリボン', desc: 'レース・編み上げ・重ねフリル' },
-      { id: 'hiphop',   name: 'ヒップホップ系',   emoji: '🧢', item: 'ゴールドチェーン',   desc: 'キャップ・オーバーサイズジャケット・チェーン' },
-      { id: 'kpop',     name: 'K-POPアイドル系',  emoji: '🎤', item: 'スターマイク',       desc: 'ステージ衣装・マイク・華やかなツインテール' },
-      { id: 'wamodern', name: '和モダン系',       emoji: '👘', item: '花柄の帯飾り',       desc: '花柄着物・大きな帯飾り・華やかなまとめ髪' },
-      { id: 'punk',     name: 'パンク系',         emoji: '🎸', item: 'ハート型スタッズ',   desc: 'ショートヘア・ハート型ピン・レザー風衣装・ベルト' }
+      { id: 'idol', name: 'アイドル系', emoji: '🎀', imgIdx: 2, item: '大きなリボン', desc: '大きなリボン・ハート・フリル' },
+      { id: 'princess', name: 'プリンセス系', emoji: '👑', imgIdx: 3, item: 'ティアラの鍵', desc: 'ティアラ・バラ・パール' },
+      { id: 'fairy', name: 'フェアリー系', emoji: '🧚‍♀️', imgIdx: 4, item: '妖精の羽ペン', desc: '花飾り・透け感・妖精の羽' },
+      { id: 'gothloli', name: 'ゴシックロリータ系', emoji: '🖤', imgIdx: 5, item: '黒レースのリボン', desc: 'レース・編み上げ・重ねフリル' },
+      { id: 'hiphop', name: 'ヒップホップ系', emoji: '🧢', imgIdx: 6, item: 'ゴールドチェーン', desc: 'キャップ・オーバーサイズ・チェーン' },
+      { id: 'kpop', name: 'K-POPアイドル系', emoji: '🎤', imgIdx: 7, item: 'スターマイク', desc: 'ステージ衣装・マイク・ツインテール' },
+      { id: 'wamodern', name: '和モダン系', emoji: '🌸', imgIdx: 8, item: '花柄の帯飾り', desc: '花柄着物・大きな帯飾り・まとめ髪' },
+      { id: 'punk', name: 'パンク系', emoji: '🎸', imgIdx: 9, item: 'ハート型スタッズ', desc: 'ショートヘア・レザー風衣装・ベルト' }
+    ];
+    const DIFFICULTIES = [
+      { name: 'やさしい', bossHp: 80, speed: 950, attackMs: 9000, amount: 1 },
+      { name: 'ふつう', bossHp: 120, speed: 750, attackMs: 7500, amount: 2 },
+      { name: 'むずかしい', bossHp: 160, speed: 600, attackMs: 6000, amount: 2 },
+      { name: 'げきむず', bossHp: 210, speed: 480, attackMs: 5000, amount: 3 },
+      { name: 'でんせつ', bossHp: 270, speed: 380, attackMs: 4200, amount: 4 }
     ];
 
     let state = createDefaultState();
@@ -449,24 +466,34 @@
     let attackTimer = null;
     let synth = null;
 
+    function markDiscovered(charId, stageIdx) {
+      if (!state.discovered) state.discovered = {};
+      state.discovered[`${charId}_${stageIdx}`] = true;
+    }
+
+    function getCharById(id) {
+      return ALL_CHARS.find(c => c.id === id) || ALL_CHARS[0];
+    }
     function createDefaultState() {
       const heroes = {};
       const discovered = {};
       const enemyStages = {};
-      HEROES.forEach(h => {
+      ALL_CHARS.forEach(h => {
         heroes[h.id] = {
           level: 1, exp: 0, mp: 30, bond: 10, stage: 0,
           hasEvoGem: false, evoGems: 0,
           currentStyle: 'idol',
           unlockedStyles: ['idol']
         };
-        discovered[`${h.id}_0`] = true; // ようせい期は最初から図鑑に登録
       });
+      // 最初はハナミルのみ所持＆図鑑解放
+      discovered['hanamiru_0'] = true;
       ENEMIES.forEach(e => {
         enemyStages[e.id] = 0; // 敵も最初はようせい期から登場
       });
       return {
         selectedHero: 'hanamiru',
+        ownedPartners: ['hanamiru'],
         difficulty: 1,
         coins: 100,
         items: { potion: 2 },
@@ -474,11 +501,6 @@
         enemyStages,
         discovered
       };
-    }
-
-    function markDiscovered(charId, stageIdx) {
-      if (!state.discovered) state.discovered = {};
-      state.discovered[`${charId}_${stageIdx}`] = true;
     }
 
     function saveState() {
@@ -493,11 +515,14 @@
           state = { ...createDefaultState(), ...parsed };
           if (!state.discovered) state.discovered = {};
           if (!state.enemyStages) state.enemyStages = {};
+          if (!Array.isArray(state.ownedPartners) || state.ownedPartners.length === 0) {
+            state.ownedPartners = ['hanamiru'];
+          }
           ENEMIES.forEach(e => {
             if (typeof state.enemyStages[e.id] !== 'number') state.enemyStages[e.id] = 0;
           });
-          // 既存セーブデータでも現在の段階までは図鑑解放済みにし、新項目を補完
-          HEROES.forEach(h => {
+          // 既存セーブデータでも全8体分のデータを補完
+          ALL_CHARS.forEach(h => {
             if (!state.heroes[h.id]) {
               state.heroes[h.id] = {
                 level: 1, exp: 0, mp: 30, bond: 10, stage: 0,
@@ -510,8 +535,10 @@
             if (typeof state.heroes[h.id].evoGems !== 'number') state.heroes[h.id].evoGems = 0;
             if (!state.heroes[h.id].currentStyle) state.heroes[h.id].currentStyle = 'idol';
             if (!Array.isArray(state.heroes[h.id].unlockedStyles)) state.heroes[h.id].unlockedStyles = ['idol'];
-            const st = state.heroes[h.id].stage || 0;
-            for (let s = 0; s <= st; s++) markDiscovered(h.id, s);
+            if (state.ownedPartners.includes(h.id)) {
+              const st = state.heroes[h.id].stage || 0;
+              for (let s = 0; s <= st; s++) markDiscovered(h.id, s);
+            }
           });
         }
       } catch (e) {}
@@ -535,6 +562,35 @@
 
     function closeModal() {
       const m = document.getElementById('modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function openDexZoom(charId, stageIdx, styleIdx) {
+      const charObj = getCharById(charId);
+      const visualEl = document.getElementById('dex-zoom-visual');
+      const titleEl = document.getElementById('dex-zoom-title');
+      const subEl = document.getElementById('dex-zoom-subtitle');
+      if (styleIdx !== null && styleIdx !== undefined) {
+        const st = STYLES.find(s => s.imgIdx === styleIdx) || STYLES[0];
+        visualEl.innerHTML = `
+          <img src="images/${charObj.id}_${st.imgIdx}.png" alt="${charObj.name} ${st.name}" class="w-full h-full object-contain" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
+          <div class="w-full h-full items-center justify-center text-8xl" style="display:none;">${st.emoji}</div>`;
+        titleEl.textContent = `${charObj.name}`;
+        subEl.textContent = `${st.emoji} ${st.name}（${st.desc}）`;
+      } else {
+        visualEl.innerHTML = getCharVisualHTML(charObj, stageIdx, 'text-8xl');
+        titleEl.textContent = `${charObj.name}`;
+        subEl.textContent = `${STAGE_NAMES[stageIdx]} ／ ${charObj.desc}`;
+      }
+      const m = document.getElementById('dex-zoom-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      playSfx('E5', '32n');
+    }
+
+    function closeDexZoom() {
+      const m = document.getElementById('dex-zoom-modal');
       m.classList.add('hidden');
       m.classList.remove('flex');
     }
@@ -669,7 +725,7 @@
             localStorage.setItem(type === 'hero' ? SPRITE_HERO_KEY : SPRITE_ENEMY_KEY, dataUrl);
             updateSpriteStatusText();
             playSfx('G5', '16n');
-            showModal('🖼️', 'がぞうほぞん！', `${type === 'hero' ? 'ヒロイン' : '悪役'}の画像を読み込んだよ！`);
+            showModal('🖼️', 'がぞうほぞん！', `${type === 'hero' ? '天使' : '魔族'}の画像を読み込んだよ！`);
           } catch (err) {
             showModal('⚠️', 'ほぞんエラー', 'ブラウザの保存容量がいっぱいです。');
           }
@@ -693,9 +749,9 @@
       const hasHero = !!getSpriteSheet('hero');
       const hasEnemy = !!getSpriteSheet('enemy');
       if (el) {
-        if (hasHero && hasEnemy) el.textContent = '✅ ヒロイン＆悪役 画像設定済み';
-        else if (hasHero) el.textContent = '🌸 ヒロイン画像のみ設定済み';
-        else if (hasEnemy) el.textContent = '👿 悪役画像のみ設定済み';
+        if (hasHero && hasEnemy) el.textContent = '✅ 天使＆魔族 画像設定済み';
+        else if (hasHero) el.textContent = '🪽 天使画像のみ設定済み';
+        else if (hasEnemy) el.textContent = '😈 魔族画像のみ設定済み';
         else el.textContent = '画像未設定（絵文字モード）';
       }
       const csvEl = document.getElementById('csv-map-status-text');
@@ -744,7 +800,72 @@
     // --- ホーム・育成・図鑑・ショップ描画 ---
     function renderHome() {
       document.getElementById('home-coins').textContent = state.coins;
-      const h = HEROES.find(x => x.id === state.selectedHero);
+      const h = getCharById(state.selectedHero);
+      const data = state.heroes[h.id];
+      const nextExp = data.level * 50;
+      const pct = Math.min(100, Math.round((data.exp / nextExp) * 100));
+      const factionBadge = h.faction === 'angel' ? '🪽 天使' : '😈 魔族';
+      const evoStatus = data.stage >= 2
+        ? (() => {
+            const stObj = STYLES.find(s => s.id === (data.currentStyle || 'idol')) || STYLES[0];
+            return `<div class="text-[11px] font-black text-purple-600 mt-1">${stObj.emoji} ${stObj.name}（${(data.unlockedStyles || ['idol']).length}/8解放）</div>`;
+          })()
+        : data.hasEvoGem
+          ? `<div class="text-[11px] font-black text-sky-600 mt-1">💎 進化の宝石あり！（Lv.${data.stage === 0 ? 3 : 6}で進化）</div>`
+          : `<div class="text-[11px] font-black text-amber-600 mt-1">⚔️ 次の進化にはパズルで1勝が必要だよ</div>`;
+      document.getElementById('home-hero-card').innerHTML = `
+        <div class="w-64 h-64 mx-auto rounded-3xl bg-pink-50 flex items-center justify-center overflow-hidden shadow-inner float-anim">
+          ${getCharVisualHTML(h, data.stage, 'text-8xl')}
+        </div>
+        <div>
+          <div class="inline-block text-[10px] font-black px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-600 mb-1">${factionBadge}・${STAGE_NAMES[data.stage]}</div>
+          <h2 class="text-xl font-black text-slate-800">${h.name} <span class="text-sm text-pink-500">Lv.${data.level}</span></h2>
+          <p class="text-xs font-bold text-slate-500 mt-0.5">${h.desc}</p>
+          ${evoStatus}
+        </div>
+        <div class="space-y-1 text-left">
+          <div class="flex justify-between text-[11px] font-black text-slate-600">
+            <span>EXP ${data.exp}/${nextExp}</span>
+            <span>まほう：${h.magic}</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-pink-400 to-purple-400" style="width:${pct}%"></div>
+          </div>
+        </div>
+      `;
+      const owned = state.ownedPartners || ['hanamiru'];
+      document.getElementById('home-hero-tabs').innerHTML = ALL_CHARS.map(ch => {
+        const isOwned = owned.includes(ch.id);
+        const isSelected = ch.id === state.selectedHero;
+        if (!isOwned) {
+          return `
+            <div class="rounded-2xl p-1.5 text-center border-2 border-dashed border-slate-200 bg-slate-50/70 opacity-70">
+              <div class="w-12 h-12 mx-auto rounded-xl flex items-center justify-center text-lg font-black text-slate-300">？</div>
+              <div class="text-[9px] font-black text-slate-400 mt-0.5 truncate">未ゲット</div>
+            </div>`;
+        }
+        return `
+          <button onclick="selectHero('${ch.id}')" class="btn-candy rounded-2xl p-1.5 text-center border-2 ${isSelected ? 'border-pink-400 bg-pink-50' : 'border-white bg-white/80'}">
+            <div class="w-12 h-12 mx-auto rounded-xl overflow-hidden flex items-center justify-center">${getCharVisualHTML(ch, state.heroes[ch.id].stage, 'text-3xl')}</div>
+            <div class="text-[9px] font-black text-slate-700 mt-0.5 truncate">${ch.name}</div>
+          </button>`;
+      }).join('');
+    }
+
+    function selectHero(id) {
+      if (!state.ownedPartners || !state.ownedPartners.includes(id)) {
+        showModal('🔒', 'まだゲットしていないよ', 'パズルバトルで勝利して\n相棒にしよう！');
+        return;
+      }
+      state.selectedHero = id;
+      saveState();
+      playSfx('C5', '16n');
+      renderHome();
+    }
+
+    function renderNurture() {
+      document.getElementById('nurture-coins').textContent = state.coins;
+      const h = getCharById(state.selectedHero);
       const data = state.heroes[h.id];
       const nextExp = data.level * 50;
       const pct = Math.min(100, Math.round((data.exp / nextExp) * 100));
@@ -827,8 +948,8 @@
           ? `<div class="text-[11px] font-black text-sky-600 bg-sky-50 rounded-xl p-2">💎 進化の宝石をゲット済み！Lv.${needLv}で進化するよ</div>`
           : `<div class="text-[11px] font-black text-amber-700 bg-amber-50 rounded-xl p-2">🔒 進化条件：Lv.${needLv} ＆ パズルバトルで1勝（進化の宝石ゲット）</div>`;
       document.getElementById('nurture-content').innerHTML = `
-        <div class="w-36 h-36 mx-auto rounded-3xl bg-pink-50 flex items-center justify-center overflow-hidden shadow-inner float-anim">
-          ${getCharVisualHTML(h, data.stage)}
+        <div class="w-60 h-60 mx-auto rounded-3xl bg-pink-50 flex items-center justify-center overflow-hidden shadow-inner float-anim">
+          ${getCharVisualHTML(h, data.stage, 'text-8xl')}
         </div>
         <h2 class="text-xl font-black text-slate-800">${h.name} Lv.${data.level}</h2>
         <div class="text-xs font-bold text-pink-600">${STAGE_NAMES[data.stage]}</div>
@@ -842,7 +963,7 @@
     }
 
     function changeStyle(styleId) {
-      const h = HEROES.find(x => x.id === state.selectedHero);
+      const h = getCharById(state.selectedHero);
       const data = state.heroes[h.id];
       if (!data.unlockedStyles || !data.unlockedStyles.includes(styleId)) return;
       data.currentStyle = styleId;
@@ -866,7 +987,7 @@
     }
 
     function addExpToSelected(amount) {
-      const h = HEROES.find(x => x.id === state.selectedHero);
+      const h = getCharById(state.selectedHero);
       const data = state.heroes[h.id];
       data.exp += amount;
       let leveledUp = false;
@@ -881,7 +1002,7 @@
     }
 
     function doNurture(type) {
-      const h = HEROES.find(x => x.id === state.selectedHero);
+      const h = getCharById(state.selectedHero);
       const data = state.heroes[h.id];
       if (type === 'snack') {
         const res = addExpToSelected(25);
@@ -918,19 +1039,51 @@
           const unlocked = !!(state.discovered && state.discovered[`${charObj.id}_${stageIdx}`]);
           if (unlocked) {
             return `
-              <div class="rounded-xl border-2 ${slotBg} p-1.5 flex flex-col items-center justify-between gap-1">
-                <div class="w-16 h-16 rounded-lg overflow-hidden bg-white/70 flex items-center justify-center">
-                  ${getCharVisualHTML(charObj, stageIdx, 'text-3xl')}
+              <button onclick="openDexZoom('${charObj.id}', ${stageIdx}, null)" class="btn-candy rounded-xl border-2 ${slotBg} p-1.5 flex flex-col items-center justify-between gap-1 cursor-pointer">
+                <div class="w-full aspect-square rounded-lg overflow-hidden bg-white/70 flex items-center justify-center">
+                  ${getCharVisualHTML(charObj, stageIdx, 'text-4xl')}
                 </div>
                 <div class="text-[10px] font-black text-slate-600 text-center leading-tight">${STAGE_NAMES[stageIdx]}</div>
-              </div>`;
+              </button>`;
           }
           return `
             <div class="rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/80 p-1.5 flex flex-col items-center justify-between gap-1">
-              <div class="w-16 h-16 rounded-lg flex items-center justify-center text-2xl font-black text-slate-300">？</div>
+              <div class="w-full aspect-square rounded-lg flex items-center justify-center text-3xl font-black text-slate-300">？</div>
               <div class="text-[10px] font-black text-slate-400 text-center leading-tight">${STAGE_NAMES[stageIdx]}</div>
             </div>`;
         }).join('');
+
+        let stylesHtml = '';
+        const heroData = state.heroes[charObj.id] || {};
+        const isEvolvedToFinal = !!(state.discovered && state.discovered[`${charObj.id}_2`]);
+        const unlockedStyles = isEvolvedToFinal ? (heroData.unlockedStyles || ['idol']) : [];
+        const styleCards = STYLES.map(st => {
+          const isUnlocked = unlockedStyles.includes(st.id);
+          if (isUnlocked) {
+            return `
+              <button onclick="openDexZoom('${charObj.id}', 2, ${st.imgIdx})" class="btn-candy rounded-xl border-2 border-purple-200 bg-purple-50/60 p-1 flex flex-col items-center gap-0.5 cursor-pointer">
+                <div class="w-full aspect-square rounded-lg overflow-hidden bg-white/80 flex items-center justify-center">
+                  <img src="images/${charObj.id}_${st.imgIdx}.png" alt="${charObj.name} ${st.name}" class="w-full h-full object-contain" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
+                  <div class="w-full h-full items-center justify-center text-2xl" style="display:none;">${st.emoji}</div>
+                </div>
+                <div class="text-[9px] font-black text-slate-600 text-center leading-tight truncate w-full">${st.name}</div>
+              </button>`;
+          }
+          return `
+            <div class="rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/80 p-1 flex flex-col items-center gap-0.5">
+              <div class="w-full aspect-square rounded-lg flex items-center justify-center text-xl font-black text-slate-300">？</div>
+              <div class="text-[9px] font-black text-slate-400 text-center leading-tight truncate w-full">${st.name}</div>
+            </div>`;
+        }).join('');
+        stylesHtml = `
+          <div class="pt-2 border-t border-pink-100 space-y-1.5">
+            <div class="flex items-center justify-between text-[10px] font-black text-purple-600">
+              <span>👗 変身スタイル</span>
+              <span>${unlockedStyles.length} / 8</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5">${styleCards}</div>
+          </div>`;
+
         return `
           <div class="glass-card rounded-2xl p-3 space-y-2">
             <div class="flex items-center justify-between gap-2">
@@ -940,6 +1093,7 @@
             <div class="grid grid-cols-3 gap-2">
               ${cardsHtml}
             </div>
+            ${stylesHtml}
           </div>`;
       };
 
@@ -955,9 +1109,9 @@
           <span class="text-slate-600">📚 カードフォルダー</span>
           <span class="text-pink-600">${unlockedCount} / ${totalCards}</span>
         </div>
-        <div class="text-xs font-black text-pink-600 px-1">🌸 ヒロイン</div>
+        <div class="text-xs font-black text-pink-600 px-1">🪽 天使</div>
         ${heroHtml}
-        <div class="text-xs font-black text-purple-700 px-1 pt-2">👿 悪役ボス</div>
+        <div class="text-xs font-black text-purple-700 px-1 pt-2">😈 魔族</div>
         ${enemyHtml}
       `;
     }
@@ -984,42 +1138,44 @@
     }
 
     // --- パズルバトル ---
+    function startRandomBattle() {
+      const candidates = ALL_CHARS.filter(c => c.id !== state.selectedHero);
+      const opponent = candidates[Math.floor(Math.random() * candidates.length)];
+      startBattle(opponent.id);
+    }
+
     function startBattleSetup() {
-      showScreen('screen-battle-setup');
-      document.getElementById('diff-buttons').innerHTML = DIFFICULTIES.map((d, i) => `
-        <button onclick="setDifficulty(${i})" class="py-1.5 rounded-xl text-[10px] font-black ${i === state.difficulty ? 'bg-purple-500 text-white' : 'bg-purple-50 text-purple-700'}">
-          ${d.label}
-        </button>`).join('');
-      document.getElementById('boss-list').innerHTML = ENEMIES.map(e => {
-        const eStage = (state.enemyStages && typeof state.enemyStages[e.id] === 'number') ? state.enemyStages[e.id] : 0;
-        return `
-        <button onclick="startBattle('${e.id}')" class="btn-candy glass-card rounded-2xl p-3 text-center space-y-1">
-          <div class="w-16 h-16 mx-auto rounded-2xl bg-purple-50 overflow-hidden flex items-center justify-center">${getCharVisualHTML(e, eStage, 'text-3xl')}</div>
-          <div class="inline-block text-[9px] font-black px-2 py-0.5 rounded-full bg-purple-100 text-purple-600">${STAGE_NAMES[eStage]}</div>
-          <div class="font-black text-sm text-purple-700">${e.name}</div>
-          <div class="text-[10px] font-bold text-rose-500">妨害: ${e.hazardName}</div>
-        </button>`;
-      }).join('');
+      startRandomBattle();
     }
 
     function setDifficulty(i) {
       state.difficulty = i;
       saveState();
-      startBattleSetup();
+      renderHome();
     }
 
     function startBattle(enemyId) {
-      const boss = ENEMIES.find(e => e.id === enemyId);
+      const boss = getCharById(enemyId);
       const diff = DIFFICULTIES[state.difficulty];
-      const bossStage = (state.enemyStages && typeof state.enemyStages[boss.id] === 'number') ? state.enemyStages[boss.id] : 0;
-      // バトルで出会ったボスの現在の段階を図鑑に記録
+      const heroObj = getCharById(state.selectedHero);
+      const heroData = state.heroes[heroObj.id];
+      // 相手の進化段階は自分の相棒と同等か一つ上まで（最大2）
+      const minBossStage = heroData.stage;
+      const maxBossStage = Math.min(2, heroData.stage + 1);
+      const bossStage = minBossStage + Math.floor(Math.random() * (maxBossStage - minBossStage + 1));
+      // 進化段階が上がるにつれてHP・攻撃力（妨害量）が上昇
+      const stageHpMult = [1.0, 1.35, 1.75][bossStage] || 1.0;
+      const scaledBossHp = Math.round(diff.bossHp * stageHpMult);
+      const scaledAttackAmount = diff.amount + bossStage;
+      // バトルで出会った相手の現在の段階を図鑑に記録
       markDiscovered(boss.id, bossStage);
       saveState();
       battle = {
         boss,
         bossStage,
-        bossHp: diff.bossHp,
-        maxBossHp: diff.bossHp,
+        bossHp: scaledBossHp,
+        maxBossHp: scaledBossHp,
+        attackAmount: scaledAttackAmount,
         diff,
         score: 0,
         chain: 0,
@@ -1029,13 +1185,11 @@
         active: true,
         isResolving: false
       };
-      const heroObj = HEROES.find(h => h.id === state.selectedHero);
-      const heroData = state.heroes[heroObj.id];
       spawnPair();
       showScreen('screen-puzzle');
       document.getElementById('battle-hero-icon').innerHTML = getCharVisualHTML(heroObj, heroData.stage, 'text-2xl');
       document.getElementById('battle-hero-name').textContent = heroObj.name;
-      document.getElementById('battle-boss-icon').innerHTML = getCharVisualHTML(boss, bossStage, 'text-2xl');
+      document.getElementById('battle-boss-icon').innerHTML = getCharVisualHTML(boss, bossStage, 'text-4xl');
       document.getElementById('battle-boss-name').textContent = boss.name;
       renderBattleUI();
       clearInterval(fallTimer);
@@ -1230,7 +1384,8 @@
           if (battle.grid[r][c] && !battle.grid[r][c].hazard) candidates.push([r, c]);
         }
       }
-      for (let i = 0; i < battle.diff.amount && candidates.length; i++) {
+      const amt = battle.attackAmount || battle.diff.amount;
+      for (let i = 0; i < amt && candidates.length; i++) {
         const idx = Math.floor(Math.random() * candidates.length);
         const [r, c] = candidates.splice(idx, 1)[0];
         battle.grid[r][c].hazard = battle.boss.hazard;
@@ -1298,8 +1453,15 @@
       }
       if (win) {
         state.coins += 60;
-        const h = HEROES.find(x => x.id === state.selectedHero);
+        const h = getCharById(state.selectedHero);
         const data = state.heroes[h.id];
+        let getPartnerMsg = '';
+        if (!Array.isArray(state.ownedPartners)) state.ownedPartners = ['hanamiru'];
+        if (!state.ownedPartners.includes(bossId)) {
+          state.ownedPartners.push(bossId);
+          markDiscovered(bossId, 0);
+          getPartnerMsg = `\n\n🤝 新しい相棒をゲット！\n「${bossName}」が仲間になって図鑑に追加されたよ！`;
+        }
         let gemEventMsg = '';
         if (data.stage < 2 && !data.hasEvoGem) {
           data.hasEvoGem = true;
@@ -1325,9 +1487,9 @@
         saveState();
         playSfx('C6', '4n');
         if (evolved) {
-          showModal('✨', '進化の宝石でしんか！', `${bossName}をたおして\n「進化の宝石」をゲット！\n\n${h.name}が【${STAGE_NAMES[data.stage]}】に進化したよ！\n🪙 +60 / EXP +50${enemyEvolvedMsg}`);
+          showModal('✨', '進化の宝石でしんか！', `${bossName}をたおして\n「進化の宝石」をゲット！\n\n${h.name}が【${STAGE_NAMES[data.stage]}】に進化したよ！\n🪙 +60 / EXP +50${getPartnerMsg}${enemyEvolvedMsg}`);
         } else {
-          showModal('🎉', 'しょうり！', `${bossName}をたおしたよ！\n🪙 +60 / EXP +50${gemEventMsg}${enemyEvolvedMsg}`);
+          showModal('🎉', 'しょうり！', `${bossName}をたおしたよ！\n🪙 +60 / EXP +50${getPartnerMsg}${gemEventMsg}${enemyEvolvedMsg}`);
         }
       } else {
         showModal('💦', 'ざんねん…', `宝石がいっぱいになっちゃった。\nもういちどちょうせんしよう！${enemyEvolvedMsg}`);
