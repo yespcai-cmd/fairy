@@ -163,8 +163,23 @@
       <div id="battle-warning" class="text-center text-xs font-black text-rose-600 h-4"></div>
 
       <!-- パズル盤面 -->
-      <div class="flex-1 flex items-center justify-center">
-        <div id="battle-board" class="grid grid-cols-6 grid-rows-10 gap-0.5 bg-purple-900/10 p-1.5 rounded-2xl border-2 border-purple-200 w-full max-w-[270px] h-[420px]"></div>
+      <div class="flex-1 flex items-center justify-center relative">
+        <div id="battle-board" class="grid grid-cols-6 grid-rows-10 gap-0.5 bg-purple-900/10 p-1.5 rounded-2xl border-2 border-purple-200 w-full max-w-[270px] h-[420px] transition-all"></div>
+        <!-- フラッシュ妨害用オーバーレイ -->
+        <div id="battle-flash" class="hidden pointer-events-none absolute inset-0 bg-white/85 rounded-2xl max-w-[270px] mx-auto"></div>
+      </div>
+
+      <!-- バトル用アイテムボタン -->
+      <div class="grid grid-cols-3 gap-1.5 px-1">
+        <button onclick="useBattleItem('broom')" class="btn-candy py-1.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-800 font-black text-[10px]">
+          🧹ホウキ(<span id="item-cnt-broom">0</span>)
+        </button>
+        <button onclick="useBattleItem('barrier')" class="btn-candy py-1.5 rounded-xl bg-sky-100 border border-sky-300 text-sky-800 font-black text-[10px]">
+          🛡️バリア(<span id="item-cnt-barrier">0</span>)
+        </button>
+        <button onclick="useBattleItem('slow')" class="btn-candy py-1.5 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-800 font-black text-[10px]">
+          ⏳スロー(<span id="item-cnt-slow">0</span>)
+        </button>
       </div>
 
       <!-- 下部コントロール（左から 上・下・左・右） -->
@@ -239,6 +254,12 @@
     const DIFFICULTIES = [{ name: 'ふつう', amount: 2 }];
     const PUZZLE_COLORS = ['bg-pink-400', 'bg-sky-400', 'bg-purple-400', 'bg-lime-400'];
 
+    const BATTLE_ITEMS = [
+      { id: 'broom', name: 'おじゃまホウキ', emoji: '🧹', price: 30, desc: 'おじゃま＆状態異常をぜんぶ消す' },
+      { id: 'barrier', name: 'バリアのおまもり', emoji: '🛡️', price: 40, desc: '次の妨害攻撃を1回無効にする' },
+      { id: 'slow', name: 'スローのすなどけい', emoji: '⏳', price: 35, desc: 'しばらく落下スピードがゆっくり' }
+    ];
+
     // ====== グローバル変数 ======
     let state = null;
     let battle = null;
@@ -261,7 +282,13 @@
           currentStyle: 'idol'
         };
       });
-      return { coins: 100, gems: 1, activeHero: 'hanamiru', chars };
+      return {
+        coins: 100,
+        gems: 1,
+        activeHero: 'hanamiru',
+        items: { broom: 1, barrier: 1, slow: 1 },
+        chars
+      };
     }
 
     // ====== サウンド ======
@@ -482,6 +509,32 @@
       document.getElementById('shop-coins').textContent = state.coins;
       const list = document.getElementById('shop-list');
       list.innerHTML = '';
+
+      // バトル用アイテムコーナー
+      const itemTitle = document.createElement('div');
+      itemTitle.className = 'text-xs font-black text-amber-700 mt-1';
+      itemTitle.textContent = '🎒 バトル用アイテム';
+      list.appendChild(itemTitle);
+
+      if (!state.items) state.items = { broom: 0, barrier: 0, slow: 0 };
+      BATTLE_ITEMS.forEach(it => {
+        const row = document.createElement('div');
+        row.className = 'bg-amber-50 rounded-2xl p-3 border border-amber-200 flex items-center justify-between';
+        row.innerHTML = `
+          <div>
+            <div class="font-black text-sm">${it.emoji} ${it.name} <span class="text-xs text-gray-500">(所持:${state.items[it.id] || 0})</span></div>
+            <div class="text-[10px] font-bold text-gray-500">${it.desc}</div>
+          </div>
+          <button onclick="buyBattleItem('${it.id}')" class="btn-candy px-3 py-1.5 rounded-xl bg-amber-500 text-white font-black text-xs">🪙 ${it.price}</button>
+        `;
+        list.appendChild(row);
+      });
+
+      const styleTitle = document.createElement('div');
+      styleTitle.className = 'text-xs font-black text-purple-700 mt-3';
+      styleTitle.textContent = '👗 変身スタイル（プリンセス期用）';
+      list.appendChild(styleTitle);
+
       STYLES.forEach(st => {
         const row = document.createElement('div');
         row.className = 'bg-white rounded-2xl p-3 border border-amber-200 flex items-center justify-between';
@@ -494,6 +547,16 @@
         `;
         list.appendChild(row);
       });
+    }
+    function buyBattleItem(itemId) {
+      const it = BATTLE_ITEMS.find(x => x.id === itemId);
+      if (!it) return;
+      if (state.coins < it.price) return showMsg('コインがたりません！');
+      if (!state.items) state.items = { broom: 0, barrier: 0, slow: 0 };
+      state.coins -= it.price;
+      state.items[itemId] = (state.items[itemId] || 0) + 1;
+      playSfx('E5', '16n');
+      renderShop();
     }
     function buyStyle(styleId) {
       const data = state.chars[state.activeHero];
@@ -535,20 +598,27 @@
         chain: 0,
         mp: 0,
         active: true,
+        barrierActive: false,
         grid: Array.from({ length: 10 }, () => Array(6).fill(null)),
         piece: null
       };
 
       const magicCostEl = document.getElementById('battle-magic-cost');
       if (magicCostEl) magicCostEl.textContent = activeStyle ? activeStyle.magicCost : 30;
+      const flashEl = document.getElementById('battle-flash');
+      if (flashEl) flashEl.classList.add('hidden');
 
       showScreen('battle');
       spawnPiece();
       renderBattleUI();
-      clearInterval(fallTimer);
+      setFallSpeed(750);
       clearInterval(attackTimer);
-      fallTimer = setInterval(() => { if (battle && battle.active) movePiece(1, 0); }, 750);
       attackTimer = setInterval(() => { if (battle && battle.active) triggerBossAttack(); }, 9000);
+    }
+
+    function setFallSpeed(ms) {
+      clearInterval(fallTimer);
+      fallTimer = setInterval(() => { if (battle && battle.active) movePiece(1, 0); }, ms);
     }
 
     function spawnPiece() {
@@ -703,27 +773,169 @@
       if (!battle || !battle.active) return;
       const warnEl = document.getElementById('battle-warning');
       const st = battle.activeStyle;
+
+      // バリアのおまもりで無効化
+      if (battle.barrierActive) {
+        battle.barrierActive = false;
+        warnEl.textContent = '🛡️ バリアのおまもりで妨害を防いだ！';
+        setTimeout(() => { if (warnEl) warnEl.textContent = ''; }, 2500);
+        playSfx('E5', '16n');
+        return;
+      }
+
       if (st && st.guardChance > 0 && Math.random() < st.guardChance) {
         warnEl.textContent = `🛡️ ${st.emoji}${st.name}の特性で妨害を防いだ！`;
         setTimeout(() => { if (warnEl) warnEl.textContent = ''; }, 2500);
         playSfx('E5', '16n');
         return;
       }
+
       warnEl.textContent = `⚠️ ${battle.boss.name}の「${battle.boss.hazardName}」攻撃！`;
       setTimeout(() => { if (warnEl) warnEl.textContent = ''; }, 2500);
+
+      let amt = battle.attackAmount || battle.diff.amount;
+      if (st && st.guardReduce > 0) amt = Math.max(1, amt - st.guardReduce);
+      const bossId = battle.boss.id;
+
+      if (bossId === 'sorarun') {
+        // フラッシュ妨害＋おじゃま少し
+        const flashEl = document.getElementById('battle-flash');
+        if (flashEl) {
+          flashEl.classList.remove('hidden');
+          setTimeout(() => flashEl.classList.add('hidden'), 1800);
+        }
+        placeRandomHazards(Math.max(1, amt - 1));
+      } else if (bossId === 'kuromya') {
+        // 縦1列にまとめておじゃま
+        const col = Math.floor(Math.random() * 6);
+        let placed = 0;
+        for (let r = 9; r >= 0 && placed < amt; r--) {
+          if (battle.grid[r][col] && !battle.grid[r][col].hazard) {
+            battle.grid[r][col].hazard = true;
+            placed++;
+          }
+        }
+        if (placed === 0) placeRandomHazards(amt);
+      } else if (bossId === 'mokoron') {
+        // 上の方のブロックをランダムに色替え（シャッフル）
+        for (let r = 0; r < 10; r++) {
+          for (let c = 0; c < 6; c++) {
+            if (battle.grid[r][c] && !battle.grid[r][c].hazard && Math.random() < 0.5) {
+              battle.grid[r][c].color = Math.floor(Math.random() * PUZZLE_COLORS.length);
+            }
+          }
+        }
+      } else if (bossId === 'hyakumaru') {
+        // おじゃまが多め
+        placeRandomHazards(amt + 1);
+      } else if (bossId === 'darkice') {
+        // 横1列に氷（おじゃま）
+        const row = 5 + Math.floor(Math.random() * 5);
+        for (let c = 0; c < 6; c++) {
+          if (battle.grid[row][c]) battle.grid[row][c].hazard = true;
+        }
+      } else if (bossId === 'nightmare') {
+        // しばらく落下スピードが早くなる＋おじゃま
+        setFallSpeed(400);
+        setTimeout(() => { if (battle && battle.active) setFallSpeed(750); }, 5000);
+        placeRandomHazards(Math.max(1, amt - 1));
+      } else if (bossId === 'leafguard') {
+        // 一番下の段におじゃま
+        for (let c = 0; c < 6; c++) {
+          if (battle.grid[9][c]) battle.grid[9][c].hazard = true;
+        }
+      } else {
+        // ハナミルなど：ランダムにおじゃま
+        placeRandomHazards(amt);
+      }
+      renderBattleBoard();
+    }
+
+    function placeRandomHazards(amt) {
       const candidates = [];
       for (let r = 0; r < 10; r++) {
         for (let c = 0; c < 6; c++) {
           if (battle.grid[r][c] && !battle.grid[r][c].hazard) candidates.push([r, c]);
         }
       }
-      let amt = battle.attackAmount || battle.diff.amount;
-      if (st && st.guardReduce > 0) amt = Math.max(1, amt - st.guardReduce);
       for (let i = 0; i < amt && candidates.length; i++) {
         const idx = Math.floor(Math.random() * candidates.length);
         const [rr, cc] = candidates.splice(idx, 1)[0];
         battle.grid[rr][cc].hazard = true;
       }
+    }
+
+    function useBattleItem(itemId) {
+      if (!battle || !battle.active) return;
+      if (!state.items) state.items = { broom: 0, barrier: 0, slow: 0 };
+      if ((state.items[itemId] || 0) <= 0) return showMsg('そのアイテムを持っていません！\nショップで買えるよ！');
+      state.items[itemId]--;
+      const warnEl = document.getElementById('battle-warning');
+      if (itemId === 'broom') {
+        for (let r = 0; r < 10; r++) {
+          for (let c = 0; c < 6; c++) {
+            if (battle.grid[r][c]) battle.grid[r][c].hazard = false;
+          }
+        }
+        const flashEl = document.getElementById('battle-flash');
+        if (flashEl) flashEl.classList.add('hidden');
+        setFallSpeed(750);
+        warnEl.textContent = '🧹 おじゃま＆状態異常をぜんぶ消した！';
+      } else if (itemId === 'barrier') {
+        battle.barrierActive = true;
+        warnEl.textContent = '🛡️ バリアを展開！次の妨害を防ぐよ！';
+      } else if (itemId === 'slow') {
+        setFallSpeed(1150);
+        setTimeout(() => { if (battle && battle.active) setFallSpeed(750); }, 6000);
+        warnEl.textContent = '⏳ 落下スピードがゆっくりになった！';
+      }
+      setTimeout(() => { if (warnEl) warnEl.textContent = ''; }, 2500);
+      playSfx('A5', '16n');
+      renderBattleUI();
+    }
+
+    function useHeroMagic() {
+      if (!battle || !battle.active) return;
+      const st = battle.activeStyle;
+      const cost = st ? st.magicCost : 30;
+      const dmg = st ? st.magicDmg : 25;
+      if (battle.mp < cost) return;
+      battle.mp -= cost;
+      for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 6; c++) {
+          if (battle.grid[r][c]) battle.grid[r][c].hazard = false;
+        }
+      }
+      // 状態異常（フラッシュ・高速落下）も解除
+      const flashEl = document.getElementById('battle-flash');
+      if (flashEl) flashEl.classList.add('hidden');
+      setFallSpeed(750);
+
+      battle.bossHp = Math.max(0, battle.bossHp - dmg);
+      playSfx('C6', '8n');
+      renderBattleUI();
+      if (battle.bossHp <= 0) endBattle(true, false);
+    }
+
+    function renderBattleUI() {
+      if (!battle) return;
+      const heroObj = ALL_CHARS.find(c => c.id === state.activeHero);
+      const heroData = state.chars[heroObj.id];
+      document.getElementById('battle-hero-visual').innerHTML = getCharVisualHTML(heroObj, heroData.stage, heroData.stage >= 2 ? heroData.currentStyle : null);
+      document.getElementById('battle-hero-name').textContent = heroObj.name;
+      document.getElementById('battle-mp').textContent = battle.mp;
+      document.getElementById('battle-boss-visual').innerHTML = getCharVisualHTML(battle.boss, battle.bossStage, null);
+      document.getElementById('battle-boss-name').textContent = `${battle.boss.name} (${STAGE_NAMES[battle.bossStage]})`;
+      document.getElementById('battle-boss-hp').textContent = battle.bossHp;
+      document.getElementById('battle-boss-max-hp').textContent = battle.maxBossHp;
+      document.getElementById('battle-boss-hp-bar').style.width = Math.max(0, (battle.bossHp / battle.maxBossHp) * 100) + '%';
+      if (!state.items) state.items = { broom: 0, barrier: 0, slow: 0 };
+      const bEl = document.getElementById('item-cnt-broom');
+      const brEl = document.getElementById('item-cnt-barrier');
+      const sEl = document.getElementById('item-cnt-slow');
+      if (bEl) bEl.textContent = state.items.broom || 0;
+      if (brEl) brEl.textContent = state.items.barrier || 0;
+      if (sEl) sEl.textContent = state.items.slow || 0;
       renderBattleBoard();
     }
 
