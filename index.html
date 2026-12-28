@@ -241,14 +241,14 @@
     ];
 
     const ALL_CHARS = [
-      { id: 'hanamiru', name: 'ハナミル', group: 'angel', emoji: '🌸', hazardName: 'はなふぶき', baseHp: 80, baseAtk: 2 },
-      { id: 'sorarun', name: 'ソラルン', group: 'angel', emoji: '☀️', hazardName: 'まぶしいひかり', baseHp: 90, baseAtk: 2 },
-      { id: 'kuromya', name: 'クロミャ', group: 'angel', emoji: '🐱', hazardName: 'にくきゅうアタック', baseHp: 95, baseAtk: 2 },
-      { id: 'mokoron', name: 'モコロン', group: 'angel', emoji: '🐑', hazardName: 'ふわふわくも', baseHp: 100, baseAtk: 2 },
-      { id: 'hyakumaru', name: 'ひゃくまる', group: 'demon', emoji: '👹', hazardName: 'おじゃまスタンプ', baseHp: 85, baseAtk: 2 },
-      { id: 'darkice', name: 'ダークアイス', group: 'demon', emoji: '🧊', hazardName: 'こおりのブロック', baseHp: 100, baseAtk: 2 },
-      { id: 'nightmare', name: 'ナイトメア', group: 'demon', emoji: '🌙', hazardName: 'ねむりのくも', baseHp: 110, baseAtk: 3 },
-      { id: 'leafguard', name: 'リーフガード', group: 'demon', emoji: '🍃', hazardName: 'つたのしばり', baseHp: 105, baseAtk: 2 }
+      { id: 'hanamiru', name: 'ハナミル', group: 'angel', emoji: '🌸', hazardName: 'はなふぶき', trait: 'ランダムに2〜3マスを「おじゃま」に変える妨害攻撃をするよ！', baseHp: 80, baseAtk: 2 },
+      { id: 'sorarun', name: 'ソラルン', group: 'angel', emoji: '☀️', hazardName: 'まぶしいひかり', trait: '盤面を一瞬白く光らせて見えづらくするフラッシュ妨害＋おじゃま攻撃！', baseHp: 90, baseAtk: 2 },
+      { id: 'kuromya', name: 'クロミャ', group: 'angel', emoji: '🐱', hazardName: 'にくきゅうアタック', trait: '縦の1列にまとめておじゃまを落とす攻撃が得意！', baseHp: 95, baseAtk: 2 },
+      { id: 'mokoron', name: 'モコロン', group: 'angel', emoji: '🐑', hazardName: 'ふわふわくも', trait: 'ブロックの色をランダムにシャッフルして惑わすよ！', baseHp: 100, baseAtk: 2 },
+      { id: 'hyakumaru', name: 'ひゃくまる', group: 'demon', emoji: '👹', hazardName: 'おじゃまスタンプ', trait: 'ほかのキャラより多めのおじゃまを一気にスタンプするパワー型！', baseHp: 85, baseAtk: 2 },
+      { id: 'darkice', name: 'ダークアイス', group: 'demon', emoji: '🧊', hazardName: 'こおりのブロック', trait: '横の1列をまとめて氷（おじゃま）に変えてしまうよ！', baseHp: 100, baseAtk: 2 },
+      { id: 'nightmare', name: 'ナイトメア', group: 'demon', emoji: '🌙', hazardName: 'ねむりのくも', trait: 'しばらくの間だけ落下スピードを速くする厄介な妨害攻撃！', baseHp: 110, baseAtk: 3 },
+      { id: 'leafguard', name: 'リーフガード', group: 'demon', emoji: '🍃', hazardName: 'つたのしばり', trait: '一番下の段をまとめておじゃまに変えてしまうよ！', baseHp: 105, baseAtk: 2 }
     ];
 
     const DIFFICULTIES = [{ name: 'ふつう', amount: 2 }];
@@ -475,9 +475,12 @@
         });
         stylesHtml += `</div>`;
         card.innerHTML = `
-          <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center justify-between mb-1">
             <div class="font-black text-sm">${c.emoji} ${c.name}</div>
             <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${groupBadge}">${c.group === 'angel' ? '天使' : '魔族'}</span>
+          </div>
+          <div class="text-[10px] font-bold text-gray-600 bg-amber-50/70 border border-amber-200 rounded-xl px-2 py-1 mb-2">
+            ✨ 技「${c.hazardName}」：${c.trait}
           </div>
           <div class="grid grid-cols-3 gap-2">${stagesHtml}</div>
           ${stylesHtml}
@@ -493,7 +496,7 @@
       document.getElementById('dex-zoom-title').textContent = `${c.name}（${stObj ? stObj.name : STAGE_NAMES[stage]}）`;
       document.getElementById('dex-zoom-desc').textContent = stObj
         ? `【特徴】${stObj.desc} ／ 【特性】${stObj.trait}`
-        : `${c.group === 'angel' ? '天使' : '魔族'}の「${STAGE_NAMES[stage]}」のすがた`;
+        : `【技】${c.hazardName} ／ 【特性】${c.trait}`;
       document.getElementById('dex-zoom-modal').classList.remove('hidden');
     }
     function closeDexZoom() {
@@ -936,39 +939,6 @@
       if (bEl) bEl.textContent = state.items.broom || 0;
       if (brEl) brEl.textContent = state.items.barrier || 0;
       if (sEl) sEl.textContent = state.items.slow || 0;
-      renderBattleBoard();
-    }
-
-    function useHeroMagic() {
-      if (!battle || !battle.active) return;
-      const st = battle.activeStyle;
-      const cost = st ? st.magicCost : 30;
-      const dmg = st ? st.magicDmg : 25;
-      if (battle.mp < cost) return;
-      battle.mp -= cost;
-      for (let r = 0; r < 10; r++) {
-        for (let c = 0; c < 6; c++) {
-          if (battle.grid[r][c]) battle.grid[r][c].hazard = false;
-        }
-      }
-      battle.bossHp = Math.max(0, battle.bossHp - dmg);
-      playSfx('C6', '8n');
-      renderBattleUI();
-      if (battle.bossHp <= 0) endBattle(true, false);
-    }
-
-    function renderBattleUI() {
-      if (!battle) return;
-      const heroObj = ALL_CHARS.find(c => c.id === state.activeHero);
-      const heroData = state.chars[heroObj.id];
-      document.getElementById('battle-hero-visual').innerHTML = getCharVisualHTML(heroObj, heroData.stage, heroData.stage >= 2 ? heroData.currentStyle : null);
-      document.getElementById('battle-hero-name').textContent = heroObj.name;
-      document.getElementById('battle-mp').textContent = battle.mp;
-      document.getElementById('battle-boss-visual').innerHTML = getCharVisualHTML(battle.boss, battle.bossStage, null);
-      document.getElementById('battle-boss-name').textContent = `${battle.boss.name} (${STAGE_NAMES[battle.bossStage]})`;
-      document.getElementById('battle-boss-hp').textContent = battle.bossHp;
-      document.getElementById('battle-boss-max-hp').textContent = battle.maxBossHp;
-      document.getElementById('battle-boss-hp-bar').style.width = Math.max(0, (battle.bossHp / battle.maxBossHp) * 100) + '%';
       renderBattleBoard();
     }
 
