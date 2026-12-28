@@ -6,1376 +6,709 @@
   <title>FAIRY WORLD</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet">
   <style>
-    * {
-      box-sizing: border-box;
+    @import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;900&display=swap');
+    body {
       font-family: 'M PLUS Rounded 1c', sans-serif;
-      -webkit-tap-highlight-color: transparent;
+      background: linear-gradient(135deg, #fce7f3 0%, #e0e7ff 50%, #fef3c7 100%);
+      min-height: 100vh;
+      touch-action: manipulation;
+      -webkit-user-select: none;
       user-select: none;
     }
-    body {
-      margin: 0;
-      padding: 0;
-      background: linear-gradient(135deg, #ffe4f3 0%, #e0f2fe 50%, #f3e8ff 100%);
-      min-height: 100vh;
-      min-height: 100dvh;
-      overflow-x: hidden;
-      color: #334155;
-      touch-action: manipulation;
-    }
-    .glass-card {
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(10px);
-      border: 2px solid rgba(255, 255, 255, 0.95);
-      box-shadow: 0 8px 24px rgba(236, 72, 153, 0.12);
-    }
     .btn-candy {
-      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
       box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
     }
     .btn-candy:active {
       transform: translateY(3px);
       box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
     }
-    .float-anim {
-      animation: floatY 3s ease-in-out infinite;
-    }
-    @keyframes floatY {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
-    }
-    .pop-anim {
-      animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    @keyframes popIn {
-      0% { transform: scale(0.8); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
     .screen {
       display: none;
-      width: 100%;
-      max-width: 480px;
-      margin: 0 auto;
-      padding: 10px 12px env(safe-area-inset-bottom, 12px);
-      min-height: 100vh;
-      min-height: 100dvh;
     }
     .screen.active {
       display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    /* パズル盤面（スマホの縦画面でもはみ出さないよう高さに応じて自動調整） */
-    #puzzle-board {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      grid-template-rows: repeat(10, 1fr);
-      gap: 2px;
-      background: rgba(255, 255, 255, 0.65);
-      border: 3px solid #f472b6;
-      border-radius: 16px;
-      padding: 4px;
-      width: 100%;
-      max-width: min(300px, 44dvh);
-      aspect-ratio: 6 / 10;
-      margin: 0 auto;
-      box-shadow: inset 0 2px 8px rgba(0,0,0,0.08);
-      touch-action: none;
-    }
-    .cell {
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      font-size: 1.15rem;
-      background: rgba(255,255,255,0.45);
-      transition: transform 0.1s;
-    }
-    .gem-0 { background: radial-gradient(circle at 30% 30%, #ff9ec4, #ec4899); border: 2px solid #be185d; }
-    .gem-1 { background: radial-gradient(circle at 30% 30%, #93c5fd, #3b82f6); border: 2px solid #1d4ed8; }
-    .gem-2 { background: radial-gradient(circle at 30% 30%, #d8b4fe, #9333ea); border: 2px solid #6b21a8; }
-    .gem-3 { background: radial-gradient(circle at 30% 30%, #86efac, #22c55e); border: 2px solid #15803d; }
-    .gem-locked::after {
-      content: '💗';
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.9rem;
-      background: rgba(236, 72, 153, 0.35);
-      border-radius: 6px;
-    }
-    .gem-frozen::after {
-      content: '❄️';
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.9rem;
-      background: rgba(125, 211, 252, 0.55);
-      border-radius: 6px;
-    }
-    .gem-hidden {
-      background: #475569 !important;
-      border-color: #1e293b !important;
-    }
-    .gem-hidden::after {
-      content: '❓';
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.9rem;
-    }
-    .gem-vine::after {
-      content: '🌿';
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.9rem;
-      background: rgba(34, 197, 94, 0.4);
-      border-radius: 6px;
-    }
-    @keyframes dmgFloat {
-      0% { transform: translate(-50%, 0) scale(0.8); opacity: 1; }
-      60% { transform: translate(-50%, -26px) scale(1.2); opacity: 1; }
-      100% { transform: translate(-50%, -44px) scale(1); opacity: 0; }
-    }
-    .dmg-popup {
-      position: absolute;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      font-weight: 900;
-      font-size: 1.05rem;
-      color: #e11d48;
-      text-shadow: 0 1px 0 #fff, 0 -1px 0 #fff, 1px 0 0 #fff, -1px 0 0 #fff;
-      pointer-events: none;
-      animation: dmgFloat 0.85s ease-out forwards;
-      z-index: 20;
-      white-space: nowrap;
-    }
-    .hit-shake {
-      animation: hitShake 0.3s ease;
-    }
-    @keyframes hitShake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-4px); }
-      75% { transform: translateX(4px); }
     }
   </style>
 </head>
-<body>
+<body class="flex flex-col items-center justify-center p-2 sm:p-4 text-gray-800">
+  <div class="w-full max-w-md bg-white/90 backdrop-blur rounded-3xl shadow-xl border-4 border-pink-200 overflow-hidden relative min-h-[85vh] flex flex-col">
 
-  <!-- モーダルメッセージ -->
-  <div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4">
-    <div class="glass-card rounded-3xl p-5 max-w-xs w-full text-center space-y-3 pop-anim">
-      <div id="modal-emoji" class="text-5xl">✨</div>
-      <h3 id="modal-title" class="text-lg font-black text-pink-600">タイトル</h3>
-      <p id="modal-msg" class="text-xs font-bold text-slate-600 whitespace-pre-line leading-relaxed"></p>
-      <button onclick="closeModal()" class="btn-candy w-full py-2.5 rounded-2xl bg-gradient-to-r from-pink-400 to-rose-400 text-white font-black text-sm">
-        OK!
-      </button>
-    </div>
-  </div>
-
-  <!-- 図鑑画像 拡大表示モーダル -->
-  <div id="dex-zoom-modal" onclick="closeDexZoom()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
-    <div onclick="event.stopPropagation()" class="glass-card rounded-3xl p-4 max-w-sm w-full text-center space-y-3 pop-anim">
-      <div id="dex-zoom-visual" class="w-full aspect-square rounded-2xl bg-pink-50 flex items-center justify-center overflow-hidden shadow-inner"></div>
-      <div>
-        <h3 id="dex-zoom-title" class="text-lg font-black text-slate-800">キャラ名</h3>
-        <p id="dex-zoom-subtitle" class="text-xs font-bold text-pink-600 mt-0.5"></p>
-      </div>
-      <button onclick="closeDexZoom()" class="btn-candy w-full py-2.5 rounded-2xl bg-gradient-to-r from-pink-400 to-rose-400 text-white font-black text-sm">
-        とじる
-      </button>
-    </div>
-  </div>
-
-  <!-- 1. タイトル画面 -->
-  <section id="screen-title" class="screen active justify-center items-center text-center gap-5">
-    <div class="float-anim space-y-2">
-      <div class="text-6xl">🧚‍♀️✨</div>
-      <h1 class="text-4xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-purple-500 to-sky-500 drop-shadow-sm">
+    <!-- タイトル画面 -->
+    <section id="screen-title" class="screen active flex-col items-center justify-center flex-1 p-6 text-center gap-6">
+      <div class="text-5xl mb-1">🧚‍♀️✨</div>
+      <h1 class="text-4xl font-black bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 bg-clip-text text-transparent tracking-wider">
         FAIRY WORLD
       </h1>
-      <p class="text-xs font-bold text-slate-600">天使や魔族の相棒を育てて、まほうのパズルでバトルしよう！</p>
-    </div>
-    <div class="w-full max-w-xs space-y-3 mt-2">
-      <button onclick="startGame()" class="btn-candy w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-400 via-rose-400 to-pink-500 text-white font-black text-lg">
-        🎮 ゲームスタート
-      </button>
-      <button onclick="loadAndGoHome()" class="btn-candy w-full py-3 rounded-2xl bg-white text-pink-600 border-2 border-pink-200 font-black text-sm">
-        📂 セーブデータをよみこむ
-      </button>
-    </div>
-  </section>
-
-  <!-- 2. ホーム画面 -->
-  <section id="screen-home" class="screen">
-    <header class="glass-card rounded-2xl p-3 flex items-center justify-between">
-      <div class="font-black text-pink-600 text-base">🧚‍♀️ FAIRY WORLD</div>
-      <div class="flex items-center gap-2 text-xs font-black">
-        <span class="bg-amber-100 text-amber-700 px-2.5 py-1 rounded-full">🪙 <span id="home-coins">0</span></span>
-        <button onclick="showScreen('screen-settings')" class="bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full">⚙️</button>
+      <p class="text-sm font-bold text-gray-600">
+        天使と魔族の相棒と冒険＆パズルバトル！
+      </p>
+      <div class="w-full max-w-xs flex flex-col gap-3 mt-4">
+        <button onclick="startNewGame()" class="btn-candy w-full py-4 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-500 text-white font-black text-lg">
+          🎮 ゲームスタート
+        </button>
+        <button onclick="loadGame()" class="btn-candy w-full py-3 rounded-2xl bg-amber-100 border-2 border-amber-300 text-amber-800 font-black text-sm">
+          💾 セーブデータをよみこむ
+        </button>
       </div>
-    </header>
+    </section>
 
-    <!-- 選択中ヒロイン表示 -->
-    <div id="home-hero-card" class="glass-card rounded-3xl p-4 text-center space-y-3">
-      <!-- JSで描画 -->
-    </div>
-
-    <!-- 相棒切り替え（全8体：ゲット済みのみ選択可能） -->
-    <div class="grid grid-cols-4 gap-2" id="home-hero-tabs"></div>
-
-    <!-- メインメニュー -->
-    <div class="grid grid-cols-2 gap-2.5">
-      <button onclick="showScreen('screen-nurture')" class="btn-candy glass-card rounded-2xl p-3 text-center">
-        <div class="text-2xl mb-1">🍰</div>
-        <div class="font-black text-sm text-pink-600">いくせい</div>
-        <div class="text-[10px] font-bold text-slate-500">おせわ・進化</div>
-      </button>
-      <button onclick="startRandomBattle()" class="btn-candy rounded-2xl p-3 text-center bg-gradient-to-br from-purple-500 to-pink-500 text-white border-2 border-white">
-        <div class="text-2xl mb-1">💎</div>
-        <div class="font-black text-sm">パズルバトル</div>
-        <div class="text-[10px] font-bold text-pink-100">ランダム対戦！</div>
-      </button>
-      <button onclick="showScreen('screen-dex')" class="btn-candy glass-card rounded-2xl p-3 text-center">
-        <div class="text-2xl mb-1">📖</div>
-        <div class="font-black text-sm text-sky-600">ずかん</div>
-        <div class="text-[10px] font-bold text-slate-500">天使・魔族</div>
-      </button>
-      <button onclick="showScreen('screen-shop')" class="btn-candy glass-card rounded-2xl p-3 text-center">
-        <div class="text-2xl mb-1">🛍️</div>
-        <div class="font-black text-sm text-emerald-600">ショップ</div>
-        <div class="text-[10px] font-bold text-slate-500">アイテム・おやつ</div>
-      </button>
-    </div>
-  </section>
-
-  <!-- 3. 育成画面 -->
-  <section id="screen-nurture" class="screen">
-    <header class="glass-card rounded-2xl p-3 flex items-center justify-between">
-      <button onclick="showScreen('screen-home')" class="font-black text-sm text-pink-600">← ホーム</button>
-      <div class="font-black text-sm text-slate-700">🍰 いくせいルーム</div>
-      <span class="text-xs font-black text-amber-600">🪙 <span id="nurture-coins">0</span></span>
-    </header>
-    <div id="nurture-content" class="glass-card rounded-3xl p-4 text-center space-y-3"></div>
-    <div class="grid grid-cols-3 gap-2">
-      <button onclick="doNurture('snack')" class="btn-candy glass-card rounded-2xl p-3 text-center">
-        <div class="text-2xl">🍓</div>
-        <div class="font-black text-xs text-pink-600">おやつ</div>
-        <div class="text-[10px] font-bold text-slate-500">EXP+25</div>
-      </button>
-      <button onclick="doNurture('play')" class="btn-candy glass-card rounded-2xl p-3 text-center">
-        <div class="text-2xl">🎈</div>
-        <div class="font-black text-xs text-sky-600">あそぶ</div>
-        <div class="text-[10px] font-bold text-slate-500">EXP+20 / 🪙+15</div>
-      </button>
-      <button onclick="doNurture('talk')" class="btn-candy glass-card rounded-2xl p-3 text-center">
-        <div class="text-2xl">💬</div>
-        <div class="font-black text-xs text-purple-600">おはなし</div>
-        <div class="text-[10px] font-bold text-slate-500">魔力+15</div>
-      </button>
-    </div>
-  </section>
-
-  <!-- 4. バトル準備画面 -->
-  <section id="screen-battle-setup" class="screen">
-    <header class="glass-card rounded-2xl p-3 flex items-center justify-between">
-      <button onclick="showScreen('screen-home')" class="font-black text-sm text-pink-600">← ホーム</button>
-      <div class="font-black text-sm text-slate-700">⚔️ ボスをえらぶ</div>
-      <div class="w-10"></div>
-    </header>
-    <div class="glass-card rounded-2xl p-3 space-y-2">
-      <div class="text-xs font-black text-purple-700">なんいど</div>
-      <div class="grid grid-cols-5 gap-1" id="diff-buttons"></div>
-    </div>
-    <div class="grid grid-cols-2 gap-2.5" id="boss-list"></div>
-  </section>
-
-  <!-- 5. パズルバトル画面 -->
-  <section id="screen-puzzle" class="screen">
-    <div class="glass-card rounded-2xl p-2.5 flex items-center justify-between gap-2">
-      <!-- 自分（ヒロイン） -->
-      <div class="flex flex-col items-center shrink-0">
-        <div id="battle-hero-icon" class="w-16 h-16 rounded-2xl overflow-hidden bg-pink-100 border-2 border-pink-300 flex items-center justify-center shadow-sm"></div>
-        <div id="battle-hero-name" class="text-[9px] font-black text-pink-600 mt-0.5 max-w-[64px] truncate">ヒロイン</div>
+    <!-- ホーム画面 -->
+    <section id="screen-home" class="screen flex-col flex-1 p-4 gap-3">
+      <div class="flex items-center justify-between bg-pink-50 rounded-2xl px-4 py-2 border border-pink-200">
+        <div class="font-black text-pink-600 text-sm">🪙 <span id="home-coins">0</span></div>
+        <div class="font-black text-purple-600 text-sm">💎 <span id="home-gems">0</span></div>
+        <button onclick="saveGame()" class="text-xs font-black bg-white border border-pink-300 text-pink-600 px-3 py-1 rounded-xl">💾 保存</button>
       </div>
 
-      <div class="text-[10px] font-black text-purple-400 shrink-0">VS</div>
-
-      <!-- 敵（ボス）＋HPバー＋ダメージ表示 -->
-      <div class="flex flex-col items-center shrink-0 relative">
-        <div id="battle-dmg-layer" class="pointer-events-none absolute inset-0 z-20"></div>
-        <div id="battle-boss-icon" class="w-24 h-24 rounded-2xl overflow-hidden bg-purple-100 border-2 border-purple-300 flex items-center justify-center shadow-sm"></div>
-        <div id="battle-boss-name" class="text-[10px] font-black text-purple-700 mt-0.5 max-w-[96px] truncate">ボス</div>
+      <!-- 相棒メイン表示 -->
+      <div class="flex-1 flex flex-col items-center justify-center bg-gradient-to-b from-purple-50 to-pink-50 rounded-3xl p-4 border-2 border-purple-100 relative">
+        <div id="home-hero-visual" class="w-64 h-64 flex items-center justify-center rounded-3xl bg-white/80 shadow-inner border-4 border-white mb-2 overflow-hidden"></div>
+        <div id="home-hero-name" class="text-xl font-black text-gray-800"></div>
+        <div id="home-hero-stage" class="text-xs font-bold text-purple-600"></div>
+        <div id="home-hero-trait" class="text-center"></div>
+        <div id="home-style-switcher" class="flex flex-wrap justify-center gap-1 mt-2"></div>
       </div>
 
-      <div class="flex-1 min-w-0">
-        <div class="flex justify-between text-[11px] font-black">
-          <span class="text-purple-700">HP</span>
-          <span id="battle-boss-hp-text" class="text-rose-600">100/100</span>
+      <!-- 相棒切り替えタブ -->
+      <div id="home-partner-tabs" class="flex gap-2 overflow-x-auto pb-1"></div>
+
+      <!-- 4つのメニューボタン -->
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="showScreen('nurture')" class="btn-candy py-3 rounded-2xl bg-gradient-to-r from-green-400 to-emerald-500 text-white font-black text-sm">
+          🌱 いくせい
+        </button>
+        <button onclick="startRandomBattle()" class="btn-candy py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 text-white font-black text-sm">
+          ⚔️ パズルバトル
+        </button>
+        <button onclick="openDex()" class="btn-candy py-3 rounded-2xl bg-gradient-to-r from-indigo-400 to-purple-500 text-white font-black text-sm">
+          📖 ずかん
+        </button>
+        <button onclick="openShop()" class="btn-candy py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-white font-black text-sm">
+          🛍️ ショップ
+        </button>
+      </div>
+    </section>
+
+    <!-- 育成画面 -->
+    <section id="screen-nurture" class="screen flex-col flex-1 p-4 gap-3">
+      <div class="flex items-center justify-between">
+        <button onclick="showScreen('home')" class="btn-candy px-3 py-1.5 rounded-xl bg-gray-100 font-black text-xs">◀ もどる</button>
+        <h2 class="font-black text-lg text-emerald-600">🌱 いくせい</h2>
+        <div class="w-12"></div>
+      </div>
+      <div class="flex-1 flex flex-col items-center justify-center bg-emerald-50 rounded-3xl p-4 border-2 border-emerald-100">
+        <div id="nurture-visual" class="w-60 h-60 flex items-center justify-center rounded-3xl bg-white shadow-inner border-4 border-white mb-2 overflow-hidden"></div>
+        <div id="nurture-name" class="text-lg font-black"></div>
+        <div class="w-full max-w-xs mt-3 space-y-2 text-xs font-bold">
+          <div>なかよし <span id="nurture-aff">0</span>/100 <div class="h-2.5 bg-gray-200 rounded-full overflow-hidden"><div id="nurture-aff-bar" class="h-full bg-pink-400"></div></div></div>
+          <div>魔力Lv <span id="nurture-lvl">1</span> (EXP: <span id="nurture-exp">0</span>/100)</div>
         </div>
-        <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden mt-1">
-          <div id="battle-boss-hp-bar" class="h-full bg-gradient-to-r from-rose-500 to-pink-400 transition-all duration-200" style="width:100%"></div>
-        </div>
-        <div id="battle-warning" class="text-[10px] font-black text-amber-600 h-4 mt-0.5 truncate"></div>
       </div>
-      <button onclick="endBattle(false, true)" class="text-[10px] font-black bg-slate-100 text-slate-600 px-2 py-1 rounded-lg shrink-0">やめる</button>
-    </div>
-
-    <div class="flex items-center justify-between text-xs font-black px-1">
-      <span class="text-pink-600">スコア: <span id="battle-score">0</span></span>
-      <span class="text-purple-600">連鎖: <span id="battle-chain">0</span></span>
-      <span class="text-sky-600">魔力: <span id="battle-mp">0</span>/100</span>
-    </div>
-
-    <div id="puzzle-board"></div>
-
-    <!-- 魔法・アイテム -->
-    <div class="grid grid-cols-2 gap-2">
-      <button id="btn-magic" onclick="useHeroMagic()" class="btn-candy py-2 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-black text-xs">
-        ✨ まほう (MP30)
-      </button>
-      <button id="btn-item" onclick="useCleanseItem()" class="btn-candy py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-black text-xs">
-        🧪 浄化アイテム (<span id="battle-item-count">0</span>)
-      </button>
-    </div>
-
-    <!-- タッチ操作ボタン -->
-    <div class="grid grid-cols-4 gap-2">
-      <button onclick="rotatePair()" class="btn-candy glass-card py-3.5 rounded-2xl font-black text-xl active:bg-pink-100">⬆️</button>
-      <button onclick="dropPair()" class="btn-candy glass-card py-3.5 rounded-2xl font-black text-xl active:bg-pink-100">⬇️</button>
-      <button onclick="movePair(-1)" class="btn-candy glass-card py-3.5 rounded-2xl font-black text-xl active:bg-pink-100">⬅️</button>
-      <button onclick="movePair(1)" class="btn-candy glass-card py-3.5 rounded-2xl font-black text-xl active:bg-pink-100">➡️</button>
-    </div>
-    <p class="text-[10px] font-bold text-center text-slate-500 -mt-1 select-none pointer-events-none" style="-webkit-user-select: none; -webkit-touch-callout: none;">
-      📱 スワイプで移動・タップで回転 ／ 💻 矢印キーでも操作OK
-    </p>
-  </section>
-
-  <!-- 6. 図鑑画面 -->
-  <section id="screen-dex" class="screen">
-    <header class="glass-card rounded-2xl p-3 flex items-center justify-between">
-      <button onclick="showScreen('screen-home')" class="font-black text-sm text-pink-600">← ホーム</button>
-      <div class="font-black text-sm text-slate-700">📖 キャラクターずかん</div>
-      <div class="w-10"></div>
-    </header>
-    <div id="dex-list" class="space-y-2.5"></div>
-  </section>
-
-  <!-- 7. ショップ画面 -->
-  <section id="screen-shop" class="screen">
-    <header class="glass-card rounded-2xl p-3 flex items-center justify-between">
-      <button onclick="showScreen('screen-home')" class="font-black text-sm text-pink-600">← ホーム</button>
-      <div class="font-black text-sm text-slate-700">🛍️ ショップ</div>
-      <span class="text-xs font-black text-amber-600">🪙 <span id="shop-coins">0</span></span>
-    </header>
-    <div class="space-y-2.5">
-      <div class="glass-card rounded-2xl p-3 flex items-center justify-between">
-        <div>
-          <div class="font-black text-sm text-emerald-700">🧪 浄化ポーション</div>
-          <div class="text-[11px] font-bold text-slate-500">バトル中の妨害をすべて解除するよ</div>
-        </div>
-        <button onclick="buyItem('potion', 50)" class="btn-candy bg-amber-400 text-white font-black text-xs px-3 py-2 rounded-xl">🪙 50</button>
+      <div class="grid grid-cols-3 gap-2">
+        <button onclick="doNurture('feed')" class="btn-candy py-3 rounded-2xl bg-amber-400 text-white font-black text-xs">🍰 おやつ</button>
+        <button onclick="doNurture('play')" class="btn-candy py-3 rounded-2xl bg-sky-400 text-white font-black text-xs">🎵 あそぶ</button>
+        <button onclick="doNurture('train')" class="btn-candy py-3 rounded-2xl bg-purple-400 text-white font-black text-xs">✨ とっくん</button>
       </div>
-      <div class="glass-card rounded-2xl p-3 flex items-center justify-between">
-        <div>
-          <div class="font-black text-sm text-pink-700">🎂 ほしぞらケーキ</div>
-          <div class="text-[11px] font-bold text-slate-500">えらんでいる相棒のEXP+80</div>
+    </section>
+
+    <!-- 図鑑画面 -->
+    <section id="screen-dex" class="screen flex-col flex-1 p-4 gap-3">
+      <div class="flex items-center justify-between">
+        <button onclick="showScreen('home')" class="btn-candy px-3 py-1.5 rounded-xl bg-gray-100 font-black text-xs">◀ もどる</button>
+        <h2 class="font-black text-lg text-indigo-600">📖 天使・魔族 ずかん</h2>
+        <div class="w-12"></div>
+      </div>
+      <div id="dex-list" class="flex-1 overflow-y-auto space-y-3 pr-1 max-h-[70vh]"></div>
+    </section>
+
+    <!-- ショップ画面 -->
+    <section id="screen-shop" class="screen flex-col flex-1 p-4 gap-3">
+      <div class="flex items-center justify-between">
+        <button onclick="showScreen('home')" class="btn-candy px-3 py-1.5 rounded-xl bg-gray-100 font-black text-xs">◀ もどる</button>
+        <h2 class="font-black text-lg text-amber-600">🛍️ ショップ</h2>
+        <div class="font-black text-xs text-pink-600">🪙 <span id="shop-coins">0</span></div>
+      </div>
+      <div id="shop-list" class="flex-1 overflow-y-auto space-y-2 max-h-[70vh]"></div>
+    </section>
+
+    <!-- パズルバトル画面 -->
+    <section id="screen-battle" class="screen flex-col flex-1 p-2 gap-2">
+      <div class="flex items-center justify-between gap-2 bg-gradient-to-r from-pink-50 to-purple-50 p-2 rounded-2xl border border-pink-200">
+        <!-- 自分 -->
+        <div class="flex items-center gap-2">
+          <div id="battle-hero-visual" class="w-16 h-16 rounded-2xl bg-white border-2 border-pink-300 flex items-center justify-center overflow-hidden"></div>
+          <div class="text-xs font-black">
+            <div id="battle-hero-name" class="text-pink-600"></div>
+            <div>MP: <span id="battle-mp">0</span>/100</div>
+            <button id="btn-magic" onclick="useHeroMagic()" class="btn-candy mt-1 px-2 py-1 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-black text-[10px]">
+              ✨ まほう (MP<span id="battle-magic-cost">30</span>)
+            </button>
+          </div>
         </div>
-        <button onclick="buyItem('cake', 80)" class="btn-candy bg-amber-400 text-white font-black text-xs px-3 py-2 rounded-xl">🪙 80</button>
+        <!-- 相手 -->
+        <div class="flex items-center gap-2 text-right">
+          <div class="text-xs font-black">
+            <div id="battle-boss-name" class="text-purple-700"></div>
+            <div>HP: <span id="battle-boss-hp">0</span>/<span id="battle-boss-max-hp">0</span></div>
+            <div class="w-24 h-2.5 bg-gray-200 rounded-full overflow-hidden mt-1 ml-auto">
+              <div id="battle-boss-hp-bar" class="h-full bg-gradient-to-r from-rose-500 to-orange-400"></div>
+            </div>
+          </div>
+          <div id="battle-boss-visual" class="w-24 h-24 rounded-2xl bg-white border-2 border-purple-300 flex items-center justify-center overflow-hidden relative"></div>
+        </div>
+      </div>
+
+      <div id="battle-warning" class="text-center text-xs font-black text-rose-600 h-4"></div>
+
+      <!-- パズル盤面 -->
+      <div class="flex-1 flex items-center justify-center">
+        <div id="battle-board" class="grid grid-cols-6 grid-rows-10 gap-0.5 bg-purple-900/10 p-1.5 rounded-2xl border-2 border-purple-200 w-full max-w-[270px] h-[420px]"></div>
+      </div>
+
+      <!-- 下部コントロール（左から 上・下・左・右） -->
+      <div class="grid grid-cols-4 gap-2 px-1">
+        <button onclick="rotatePiece()" class="btn-candy py-3 rounded-2xl bg-indigo-500 text-white font-black text-lg">▲</button>
+        <button onclick="movePiece(1, 0)" class="btn-candy py-3 rounded-2xl bg-pink-500 text-white font-black text-lg">▼</button>
+        <button onclick="movePiece(0, -1)" class="btn-candy py-3 rounded-2xl bg-sky-500 text-white font-black text-lg">◀</button>
+        <button onclick="movePiece(0, 1)" class="btn-candy py-3 rounded-2xl bg-sky-500 text-white font-black text-lg">▶</button>
+      </div>
+      <p class="text-center text-[10px] text-gray-500 font-bold select-none pointer-events-none">
+        ▲回転 ▼落下 ◀左 ▶右
+      </p>
+      <div class="text-center">
+        <button onclick="endBattle(false, true)" class="text-[10px] font-bold text-gray-400 underline">にげる</button>
+      </div>
+    </section>
+
+    <!-- 図鑑拡大モーダル -->
+    <div id="dex-zoom-modal" onclick="closeDexZoom()" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl p-4 max-w-sm w-full text-center flex flex-col items-center gap-2" onclick="event.stopPropagation()">
+        <div id="dex-zoom-img" class="w-64 h-64 rounded-2xl bg-pink-50 flex items-center justify-center overflow-hidden"></div>
+        <div id="dex-zoom-title" class="text-lg font-black text-gray-800"></div>
+        <div id="dex-zoom-desc" class="text-xs font-bold text-purple-600"></div>
+        <button onclick="closeDexZoom()" class="btn-candy mt-2 px-6 py-2 rounded-xl bg-pink-500 text-white font-black text-sm">とじる</button>
       </div>
     </div>
-  </section>
 
-  <!-- 8. 設定画面 -->
-  <section id="screen-settings" class="screen">
-    <header class="glass-card rounded-2xl p-3 flex items-center justify-between">
-      <button onclick="showScreen('screen-home')" class="font-black text-sm text-pink-600">← ホーム</button>
-      <div class="font-black text-sm text-slate-700">⚙️ せってい</div>
-      <div class="w-10"></div>
-    </header>
-
-    <!-- データ管理 -->
-    <div class="glass-card rounded-3xl p-4 space-y-2">
-      <h2 class="font-black text-sm text-slate-700">💾 セーブデータ</h2>
-      <button onclick="resetSaveData()" class="btn-candy w-full py-2.5 rounded-xl bg-rose-100 text-rose-600 font-black text-xs">
-        データをしょきかする
-      </button>
+    <!-- ゲットお祝いモーダル -->
+    <div id="get-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl p-5 max-w-sm w-full text-center flex flex-col items-center gap-3 border-4 border-amber-300">
+        <div class="text-xl font-black text-amber-500">🎉 ゲットおめでとう！ 🎉</div>
+        <div id="get-modal-visual" class="w-60 h-60 rounded-2xl bg-gradient-to-b from-amber-50 to-pink-50 flex items-center justify-center overflow-hidden"></div>
+        <div id="get-modal-msg" class="text-sm font-black text-gray-700"></div>
+        <button onclick="closeGetModal()" class="btn-candy px-8 py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-amber-500 text-white font-black">OK!</button>
+      </div>
     </div>
-  </section>
+
+    <!-- 汎用メッセージモーダル -->
+    <div id="msg-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl p-5 max-w-xs w-full text-center flex flex-col items-center gap-3">
+        <div id="msg-modal-text" class="text-sm font-black text-gray-800"></div>
+        <button onclick="document.getElementById('msg-modal').classList.add('hidden')" class="btn-candy px-6 py-2 rounded-xl bg-purple-500 text-white font-black text-sm">とじる</button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    const SAVE_KEY = 'fairy_world_save_v1';
-    const SPRITE_HERO_KEY = 'fairy_world_sprite_heroes';
-    const SPRITE_ENEMY_KEY = 'fairy_world_sprite_enemies';
-    const IMAGE_MAP_KEY = 'fairy_world_image_map_v1';
-
-    const HEROES = [
-      { id: 'hanamiru', name: 'ハナミル', emoji: '🌸', color: 'pink', desc: 'お花のやさしさでみんなをえがおに！', magic: 'ハートロック解除' },
-      { id: 'sorarun', name: 'ソラルン', emoji: '⭐', color: 'sky', desc: 'そらのかがやきでゆうきをとどける！', magic: '凍結を解除' },
-      { id: 'kuromya', name: 'クロミャ', emoji: '🌙', color: 'purple', desc: 'つきのまほうでみんなをまもる！', magic: '色隠しを解除' },
-      { id: 'mokoron', name: 'モコロン', emoji: '🍀', color: 'emerald', desc: 'もりのちからでやさしくつよく！', magic: 'ツタを解除' }
-    ];
-
-    const ENEMIES = [
-      { id: 'hyakumaru', name: 'ひゃくまる', emoji: '❤️‍🔥', hazard: 'locked', hazardName: 'ハートロック', magic: 'ハートロック解除', desc: 'みんなのハートをうばっちゃうの！' },
-      { id: 'darkice', name: 'ダークアイス', emoji: '❄️', hazard: 'frozen', hazardName: '凍結', magic: '凍結を解除', desc: 'ぜんぶ、こおらせてあげるわ！' },
-      { id: 'nightmare', name: 'ナイトメア', emoji: '🦇', hazard: 'hidden', hazardName: '色隠し', magic: '色隠しを解除', desc: 'ゆめのはじまりはこのあたし…♪' },
-      { id: 'leafguard', name: 'リーフガード', emoji: '🌿', hazard: 'vine', hazardName: 'ツタ巻き', magic: 'ツタを解除', desc: 'この森は、あたしがまもるの！' }
-    ];
-
-    // 天使4キャラ＋魔族4キャラ（全8体）
-    const ALL_CHARS = [
-      ...HEROES.map(h => ({ ...h, faction: 'angel', hazard: 'locked', hazardName: 'ハートロック' })),
-      ...ENEMIES.map(e => ({ ...e, faction: 'demon' }))
-    ];
+    // ====== 定数定義 ======
     const STAGE_NAMES = ['ようせい期', 'せいちょう期', 'プリンセス期'];
     const STYLES = [
-      { id: 'idol', name: 'アイドル系', emoji: '🎀', imgIdx: 2, item: '大きなリボン', desc: '大きなリボン・ハート・フリル' },
-      { id: 'princess', name: 'プリンセス系', emoji: '👑', imgIdx: 3, item: 'ティアラの鍵', desc: 'ティアラ・バラ・パール' },
-      { id: 'fairy', name: 'フェアリー系', emoji: '🧚‍♀️', imgIdx: 4, item: '妖精の羽ペン', desc: '花飾り・透け感・妖精の羽' },
-      { id: 'gothloli', name: 'ゴシックロリータ系', emoji: '🖤', imgIdx: 5, item: '黒レースのリボン', desc: 'レース・編み上げ・重ねフリル' },
-      { id: 'hiphop', name: 'ヒップホップ系', emoji: '🧢', imgIdx: 6, item: 'ゴールドチェーン', desc: 'キャップ・オーバーサイズ・チェーン' },
-      { id: 'kpop', name: 'K-POPアイドル系', emoji: '🎤', imgIdx: 7, item: 'スターマイク', desc: 'ステージ衣装・マイク・ツインテール' },
-      { id: 'wamodern', name: '和モダン系', emoji: '🌸', imgIdx: 8, item: '花柄の帯飾り', desc: '花柄着物・大きな帯飾り・まとめ髪' },
-      { id: 'punk', name: 'パンク系', emoji: '🎸', imgIdx: 9, item: 'ハート型スタッズ', desc: 'ショートヘア・レザー風衣装・ベルト' }
-    ];
-    const DIFFICULTIES = [
-      { name: 'やさしい', bossHp: 80, speed: 950, attackMs: 9000, amount: 1 },
-      { name: 'ふつう', bossHp: 120, speed: 750, attackMs: 7500, amount: 2 },
-      { name: 'むずかしい', bossHp: 160, speed: 600, attackMs: 6000, amount: 2 },
-      { name: 'げきむず', bossHp: 210, speed: 480, attackMs: 5000, amount: 3 },
-      { name: 'でんせつ', bossHp: 270, speed: 380, attackMs: 4200, amount: 4 }
+      { id: 'idol', name: 'アイドル系', emoji: '🎀', imgIdx: 2, item: '大きなリボン', desc: '大きなリボン・ハート・フリル', atkMult: 1.1, mpMult: 1.1, guardChance: 0, guardReduce: 0, chainBonus: 1.0, magicDmg: 25, magicCost: 30, trait: 'バランス（攻撃+10%／魔力+10%）' },
+      { id: 'princess', name: 'プリンセス系', emoji: '👑', imgIdx: 3, item: 'ティアラの鍵', desc: 'ティアラ・バラ・パール', atkMult: 1.0, mpMult: 1.0, guardChance: 0.5, guardReduce: 0, chainBonus: 1.0, magicDmg: 25, magicCost: 30, trait: '防御特化（妨害を50%で無効）' },
+      { id: 'fairy', name: 'フェアリー系', emoji: '🧚‍♀️', imgIdx: 4, item: '妖精の羽ペン', desc: '花飾り・透け感・妖精の羽', atkMult: 1.0, mpMult: 1.3, guardChance: 0.2, guardReduce: 0, chainBonus: 1.0, magicDmg: 25, magicCost: 30, trait: '魔力特化（魔力+30%／回避20%）' },
+      { id: 'gothloli', name: 'ゴシックロリータ系', emoji: '🖤', imgIdx: 5, item: '黒レースのリボン', desc: 'レース・編み上げ・重ねフリル', atkMult: 1.0, mpMult: 1.0, guardChance: 0, guardReduce: 0, chainBonus: 1.25, magicDmg: 25, magicCost: 30, trait: '連鎖強化（連鎖ダメージ+25%）' },
+      { id: 'hiphop', name: 'ヒップホップ系', emoji: '🧢', imgIdx: 6, item: 'ゴールドチェーン', desc: 'キャップ・オーバーサイズ・チェーン', atkMult: 1.2, mpMult: 1.0, guardChance: 0, guardReduce: 0, chainBonus: 1.0, magicDmg: 25, magicCost: 30, trait: '攻撃強化（攻撃力+20%）' },
+      { id: 'kpop', name: 'K-POPアイドル系', emoji: '🎤', imgIdx: 7, item: 'スターマイク', desc: 'ステージ衣装・マイク・ツインテール', atkMult: 1.05, mpMult: 1.15, guardChance: 0, guardReduce: 0, chainBonus: 1.0, magicDmg: 40, magicCost: 25, trait: 'まほう強化（威力40／MP25）' },
+      { id: 'wamodern', name: '和モダン系', emoji: '🌸', imgIdx: 8, item: '花柄の帯飾り', desc: '花柄着物・大きな帯飾り・まとめ髪', atkMult: 1.0, mpMult: 1.0, guardChance: 0, guardReduce: 1, chainBonus: 1.0, magicDmg: 25, magicCost: 30, trait: '鉄壁ガード（妨害数を毎回-1）' },
+      { id: 'punk', name: 'パンク系', emoji: '🎸', imgIdx: 9, item: 'ハート型スタッズ', desc: 'ショートヘア・レザー風衣装・ベルト', atkMult: 1.3, mpMult: 1.0, guardChance: 0, guardReduce: 0, chainBonus: 1.0, magicDmg: 25, magicCost: 30, trait: '超攻撃（攻撃力+30%）' }
     ];
 
-    let state = createDefaultState();
+    const ALL_CHARS = [
+      { id: 'hanamiru', name: 'ハナミル', group: 'angel', emoji: '🌸', hazardName: 'はなふぶき', baseHp: 80, baseAtk: 2 },
+      { id: 'sorarun', name: 'ソラルン', group: 'angel', emoji: '☀️', hazardName: 'まぶしいひかり', baseHp: 90, baseAtk: 2 },
+      { id: 'kuromya', name: 'クロミャ', group: 'angel', emoji: '🐱', hazardName: 'にくきゅうアタック', baseHp: 95, baseAtk: 2 },
+      { id: 'mokoron', name: 'モコロン', group: 'angel', emoji: '🐑', hazardName: 'ふわふわくも', baseHp: 100, baseAtk: 2 },
+      { id: 'hyakumaru', name: 'ひゃくまる', group: 'demon', emoji: '👹', hazardName: 'おじゃまスタンプ', baseHp: 85, baseAtk: 2 },
+      { id: 'darkice', name: 'ダークアイス', group: 'demon', emoji: '🧊', hazardName: 'こおりのブロック', baseHp: 100, baseAtk: 2 },
+      { id: 'nightmare', name: 'ナイトメア', group: 'demon', emoji: '🌙', hazardName: 'ねむりのくも', baseHp: 110, baseAtk: 3 },
+      { id: 'leafguard', name: 'リーフガード', group: 'demon', emoji: '🍃', hazardName: 'つたのしばり', baseHp: 105, baseAtk: 2 }
+    ];
+
+    const DIFFICULTIES = [{ name: 'ふつう', amount: 2 }];
+    const PUZZLE_COLORS = ['bg-pink-400', 'bg-sky-400', 'bg-purple-400', 'bg-lime-400'];
+
+    // ====== グローバル変数 ======
+    let state = null;
     let battle = null;
     let fallTimer = null;
     let attackTimer = null;
     let synth = null;
 
-    function markDiscovered(charId, stageIdx) {
-      if (!state.discovered) state.discovered = {};
-      state.discovered[`${charId}_${stageIdx}`] = true;
-    }
-
-    function getCharById(id) {
-      return ALL_CHARS.find(c => c.id === id) || ALL_CHARS[0];
-    }
-    function createDefaultState() {
-      const heroes = {};
-      const discovered = {};
-      const enemyStages = {};
-      ALL_CHARS.forEach(h => {
-        heroes[h.id] = {
-          level: 1, exp: 0, mp: 30, bond: 10, stage: 0,
-          hasEvoGem: false, evoGems: 0,
-          currentStyle: 'idol',
-          unlockedStyles: ['idol']
+    function createInitialState() {
+      const chars = {};
+      ALL_CHARS.forEach(c => {
+        chars[c.id] = {
+          owned: c.id === 'hanamiru',
+          stage: 0,
+          aff: 0,
+          exp: 0,
+          lvl: 1,
+          hasEvoGem: false,
+          unlockedStages: c.id === 'hanamiru' ? [0] : [],
+          unlockedStyles: [],
+          currentStyle: 'idol'
         };
       });
-      // 最初はハナミルのみ所持＆図鑑解放
-      discovered['hanamiru_0'] = true;
-      ENEMIES.forEach(e => {
-        enemyStages[e.id] = 0; // 敵も最初はようせい期から登場
-      });
-      return {
-        selectedHero: 'hanamiru',
-        ownedPartners: ['hanamiru'],
-        difficulty: 1,
-        coins: 100,
-        items: { potion: 2 },
-        heroes,
-        enemyStages,
-        discovered
-      };
+      return { coins: 100, gems: 1, activeHero: 'hanamiru', chars };
     }
 
-    function saveState() {
-      try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(SAVE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state = { ...createDefaultState(), ...parsed };
-          if (!state.discovered) state.discovered = {};
-          if (!state.enemyStages) state.enemyStages = {};
-          if (!Array.isArray(state.ownedPartners) || state.ownedPartners.length === 0) {
-            state.ownedPartners = ['hanamiru'];
-          }
-          ENEMIES.forEach(e => {
-            if (typeof state.enemyStages[e.id] !== 'number') state.enemyStages[e.id] = 0;
-          });
-          // 既存セーブデータでも全8体分のデータを補完
-          ALL_CHARS.forEach(h => {
-            if (!state.heroes[h.id]) {
-              state.heroes[h.id] = {
-                level: 1, exp: 0, mp: 30, bond: 10, stage: 0,
-                hasEvoGem: false, evoGems: 0,
-                currentStyle: 'idol',
-                unlockedStyles: ['idol']
-              };
-            }
-            if (typeof state.heroes[h.id].hasEvoGem !== 'boolean') state.heroes[h.id].hasEvoGem = false;
-            if (typeof state.heroes[h.id].evoGems !== 'number') state.heroes[h.id].evoGems = 0;
-            if (!state.heroes[h.id].currentStyle) state.heroes[h.id].currentStyle = 'idol';
-            if (!Array.isArray(state.heroes[h.id].unlockedStyles)) state.heroes[h.id].unlockedStyles = ['idol'];
-            if (state.ownedPartners.includes(h.id)) {
-              const st = state.heroes[h.id].stage || 0;
-              for (let s = 0; s <= st; s++) markDiscovered(h.id, s);
-            }
-          });
-        }
-      } catch (e) {}
-    }
-
-    function playSfx(note = 'C5', dur = '16n') {
+    // ====== サウンド ======
+    function playSfx(note, dur) {
       try {
         if (!synth && window.Tone) synth = new Tone.Synth().toDestination();
         if (synth) synth.triggerAttackRelease(note, dur);
       } catch (e) {}
     }
 
-    function showModal(emoji, title, msg) {
-      document.getElementById('modal-emoji').textContent = emoji;
-      document.getElementById('modal-title').textContent = title;
-      document.getElementById('modal-msg').textContent = msg;
-      const m = document.getElementById('modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-
-    function closeModal() {
-      const m = document.getElementById('modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    function openDexZoom(charId, stageIdx, styleIdx) {
-      const charObj = getCharById(charId);
-      const visualEl = document.getElementById('dex-zoom-visual');
-      const titleEl = document.getElementById('dex-zoom-title');
-      const subEl = document.getElementById('dex-zoom-subtitle');
-      if (styleIdx !== null && styleIdx !== undefined) {
-        const st = STYLES.find(s => s.imgIdx === styleIdx) || STYLES[0];
-        visualEl.innerHTML = `
-          <img src="images/${charObj.id}_${st.imgIdx}.png" alt="${charObj.name} ${st.name}" class="w-full h-full object-contain" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
-          <div class="w-full h-full items-center justify-center text-8xl" style="display:none;">${st.emoji}</div>`;
-        titleEl.textContent = `${charObj.name}`;
-        subEl.textContent = `${st.emoji} ${st.name}（${st.desc}）`;
-      } else {
-        visualEl.innerHTML = getCharVisualHTML(charObj, stageIdx, 'text-8xl');
-        titleEl.textContent = `${charObj.name}`;
-        subEl.textContent = `${STAGE_NAMES[stageIdx]} ／ ${charObj.desc}`;
-      }
-      const m = document.getElementById('dex-zoom-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-      playSfx('E5', '32n');
-    }
-
-    function closeDexZoom() {
-      const m = document.getElementById('dex-zoom-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
+    // ====== 画面切り替え ======
     function showScreen(id) {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
-      if (id === 'screen-home') renderHome();
-      if (id === 'screen-nurture') renderNurture();
-      if (id === 'screen-dex') renderDex();
-      if (id === 'screen-shop') renderShop();
-    }
-    // --- ゲーム進行・画面遷移 ---
-    function startGame() {
-      loadState();
-      playSfx('E5', '8n');
-      showScreen('screen-home');
+      const el = document.getElementById('screen-' + id);
+      if (el) el.classList.add('active');
+      if (id === 'home') renderHome();
+      if (id === 'nurture') renderNurture();
     }
 
-    function loadAndGoHome() {
-      loadState();
-      showModal('📂', 'よみこみかんりょう！', 'セーブデータをよみこんだよ。');
-      showScreen('screen-home');
+    function showMsg(text) {
+      document.getElementById('msg-modal-text').textContent = text;
+      document.getElementById('msg-modal').classList.remove('hidden');
     }
 
-    function resetSaveData() {
-      state = createDefaultState();
-      saveState();
-      showModal('🗑️', 'しょきかしたよ', 'データをはじめからにしたよ。');
-      renderHome();
+    // ====== キャラ画像ヘルパー ======
+    function getActiveStyleObj(charObj, charData) {
+      if (!charData || charData.stage < 2) return null;
+      return STYLES.find(s => s.id === (charData.currentStyle || 'idol')) || STYLES[0];
     }
 
-    // --- 画像管理（図鑑シート＆CSV個別マップ） ---
-    function getImageMap() {
+    function getCharVisualHTML(charObj, stage, styleId = null, sizeClass = 'w-full h-full') {
+      let src = `images/${charObj.id}_${stage}.png`;
+      if (stage >= 2 && styleId) {
+        const st = STYLES.find(s => s.id === styleId);
+        if (st) src = `images/${charObj.id}_${st.imgIdx}.png`;
+      }
+      return `<img src="${src}" alt="${charObj.name}" class="${sizeClass} object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              <div style="display:none" class="${sizeClass} items-center justify-center text-6xl">${charObj.emoji}</div>`;
+    }
+
+    // ====== セーブ・ロード ======
+    function startNewGame() {
+      state = createInitialState();
+      showScreen('home');
+    }
+    function saveGame() {
       try {
-        const raw = localStorage.getItem(IMAGE_MAP_KEY);
-        return raw ? JSON.parse(raw) : {};
+        localStorage.setItem('fairy_world_save', JSON.stringify(state));
+        showMsg('セーブしました！');
       } catch (e) {
-        return {};
+        showMsg('セーブできませんでした');
       }
     }
-
-    function parseAndSaveImageMapCsv(csvText) {
-      const map = {};
-      let count = 0;
-      const lines = csvText.split(/\r?\n/);
-      for (const rawLine of lines) {
-        const line = rawLine.trim();
-        if (!line) continue;
-        const cols = line.split(',').map(c => c.trim().replace(/^"|"$/g, ''));
-        if (cols.length < 3) continue;
-        const [id, stageStr, url] = cols;
-        if (id === 'id' || id === 'キャラID' || !/^https?:\/\//i.test(url)) continue;
-        const stage = parseInt(stageStr, 10);
-        if (isNaN(stage) || stage < 0 || stage > 2) continue;
-        map[`${id}_${stage}`] = url;
-        count++;
-      }
-      if (count === 0) {
-        showModal('⚠️', 'よみこみ失敗', '有効なデータが見つかりませんでした。\n「id,stage,url」の形式か確認してね。');
-        return;
-      }
+    function loadGame() {
       try {
-        localStorage.setItem(IMAGE_MAP_KEY, JSON.stringify(map));
-        updateSpriteStatusText();
-        playSfx('G5', '16n');
-        showModal('📊', '一括設定かんりょう！', `${count}件のキャラクター画像を紐づけたよ！`);
+        const raw = localStorage.getItem('fairy_world_save');
+        if (!raw) return showMsg('セーブデータがありません');
+        state = JSON.parse(raw);
+        showScreen('home');
       } catch (e) {
-        showModal('⚠️', 'ほぞんエラー', '画像マップの保存に失敗しました。');
+        showMsg('読み込みに失敗しました');
       }
     }
 
-    async function loadImageMapFromCsvUrl() {
-      const input = document.getElementById('csv-url-input');
-      const url = (input && input.value ? input.value : '').trim();
-      if (!url) {
-        showModal('ℹ️', 'URLを入力してね', 'Googleスプレッドシートを「ウェブに公開(CSV)」したURLを貼り付けてね。');
-        return;
-      }
-      try {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const text = await res.text();
-        parseAndSaveImageMapCsv(text);
-      } catch (e) {
-        showModal('⚠️', '取得エラー', 'URLからCSVを読み込めませんでした。\n「ウェブに公開」になっているか確認するか、CSVファイルで読み込んでね。');
-      }
-    }
-
-    function loadImageMapFromCsvFile(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => parseAndSaveImageMapCsv(e.target.result || '');
-      reader.readAsText(file, 'UTF-8');
-    }
-
-    function clearImageMap() {
-      try { localStorage.removeItem(IMAGE_MAP_KEY); } catch (e) {}
-      updateSpriteStatusText();
-      showModal('🗑️', 'マップを消したよ', 'スプレッドシートの個別画像設定をクリアしました。');
-    }
-
-    function getSpriteSheet(type) {
-      try {
-        return localStorage.getItem(type === 'hero' ? SPRITE_HERO_KEY : SPRITE_ENEMY_KEY);
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function loadSpriteSheet(type, event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          const maxDim = 1024;
-          let w = img.width;
-          let h = img.height;
-          if (w > maxDim || h > maxDim) {
-            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
-            else { w = Math.round(w * maxDim / h); h = maxDim; }
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-          try {
-            localStorage.setItem(type === 'hero' ? SPRITE_HERO_KEY : SPRITE_ENEMY_KEY, dataUrl);
-            updateSpriteStatusText();
-            playSfx('G5', '16n');
-            showModal('🖼️', 'がぞうほぞん！', `${type === 'hero' ? '天使' : '魔族'}の画像を読み込んだよ！`);
-          } catch (err) {
-            showModal('⚠️', 'ほぞんエラー', 'ブラウザの保存容量がいっぱいです。');
-          }
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function clearSpriteSheets() {
-      try {
-        localStorage.removeItem(SPRITE_HERO_KEY);
-        localStorage.removeItem(SPRITE_ENEMY_KEY);
-      } catch (e) {}
-      updateSpriteStatusText();
-      showModal('🗑️', '画像をはずしたよ', '絵文字モードにもどしました。');
-    }
-
-    function updateSpriteStatusText() {
-      const el = document.getElementById('sprite-status-text');
-      const hasHero = !!getSpriteSheet('hero');
-      const hasEnemy = !!getSpriteSheet('enemy');
-      if (el) {
-        if (hasHero && hasEnemy) el.textContent = '✅ 天使＆魔族 画像設定済み';
-        else if (hasHero) el.textContent = '🪽 天使画像のみ設定済み';
-        else if (hasEnemy) el.textContent = '😈 魔族画像のみ設定済み';
-        else el.textContent = '画像未設定（絵文字モード）';
-      }
-      const csvEl = document.getElementById('csv-map-status-text');
-      if (csvEl) {
-        const count = Object.keys(getImageMap()).length;
-        csvEl.textContent = count > 0 ? `✅ 個別画像マップ：${count}件設定済み` : '個別画像マップ：未設定';
-      }
-    }
-
-    function getCharVisualHTML(charObj, stageIdx, sizeClass = 'text-6xl') {
-      const imageMap = getImageMap();
-      const mappedUrl = imageMap[`${charObj.id}_${stageIdx}`];
-      const githubPath = `images/${charObj.id}_${stageIdx}.png`;
-      if (mappedUrl) {
-        return `<div class="w-full h-full rounded-[inherit] overflow-hidden flex items-center justify-center bg-white/40">
-          <img src="${mappedUrl}" alt="${charObj.name}" class="w-full h-full object-contain" />
-        </div>`;
-      }
-      const isHero = HEROES.some(h => h.id === charObj.id);
-      const sheet = getSpriteSheet(isHero ? 'hero' : 'enemy');
-      const fallbackHTML = sheet
-        ? (() => {
-            const heroCrop = {
-              hanamiru: [ { pos: '0% 22%', size: '620% 620%' }, { pos: '18% 21%', size: '450% 450%' }, { pos: '42% 14%', size: '230% 230%' } ],
-              sorarun:  [ { pos: '55% 22%', size: '620% 620%' }, { pos: '71% 21%', size: '450% 450%' }, { pos: '96% 14%', size: '230% 230%' } ],
-              kuromya:  [ { pos: '0% 80%', size: '620% 620%' }, { pos: '18% 79%', size: '450% 450%' }, { pos: '42% 72%', size: '230% 230%' } ],
-              mokoron:  [ { pos: '55% 80%', size: '620% 620%' }, { pos: '71% 79%', size: '450% 450%' }, { pos: '96% 72%', size: '230% 230%' } ]
-            };
-            const enemyCrop = {
-              hyakumaru: { pos: '42% 14%', size: '230% 230%' },
-              darkice:   { pos: '96% 14%', size: '230% 230%' },
-              nightmare: { pos: '42% 72%', size: '230% 230%' },
-              leafguard: { pos: '96% 72%', size: '230% 230%' }
-            };
-            const crop = isHero ? heroCrop[charObj.id][stageIdx] : enemyCrop[charObj.id];
-            return `<div class="w-full h-full rounded-[inherit] bg-no-repeat" style="background-image:url('${sheet}');background-size:${crop.size};background-position:${crop.pos};"></div>`;
-          })()
-        : `<span class="${sizeClass} select-none">${charObj.emoji}</span>`;
-
-      return `<div class="w-full h-full rounded-[inherit] overflow-hidden flex items-center justify-center relative">
-        <img src="${githubPath}" alt="${charObj.name}" class="w-full h-full object-contain" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
-        <div class="w-full h-full items-center justify-center" style="display:none;">${fallbackHTML}</div>
-      </div>`;
-    }
-
-    // --- ホーム・育成・図鑑・ショップ描画 ---
+    // ====== ホーム画面描画 ======
     function renderHome() {
       document.getElementById('home-coins').textContent = state.coins;
-      const h = getCharById(state.selectedHero);
-      const data = state.heroes[h.id];
-      const nextExp = data.level * 50;
-      const pct = Math.min(100, Math.round((data.exp / nextExp) * 100));
-      const factionBadge = h.faction === 'angel' ? '🪽 天使' : '😈 魔族';
+      document.getElementById('home-gems').textContent = state.gems;
+      const heroObj = ALL_CHARS.find(c => c.id === state.activeHero) || ALL_CHARS[0];
+      const data = state.chars[heroObj.id];
+      document.getElementById('home-hero-visual').innerHTML = getCharVisualHTML(heroObj, data.stage, data.stage >= 2 ? data.currentStyle : null);
+      document.getElementById('home-hero-name').textContent = `${heroObj.emoji} ${heroObj.name}`;
+      document.getElementById('home-hero-stage').textContent = STAGE_NAMES[data.stage] || 'ようせい期';
+
       const evoStatus = data.stage >= 2
         ? (() => {
             const stObj = STYLES.find(s => s.id === (data.currentStyle || 'idol')) || STYLES[0];
-            return `<div class="text-[11px] font-black text-purple-600 mt-1">${stObj.emoji} ${stObj.name}（${(data.unlockedStyles || ['idol']).length}/8解放）</div>`;
+            return `<div class="text-[11px] font-black text-purple-600 mt-1">${stObj.emoji} ${stObj.name}（${(data.unlockedStyles || ['idol']).length}/8解放）</div>
+              <div class="text-[10px] font-bold text-pink-600 mt-0.5">⚡ ${stObj.trait}</div>`;
           })()
         : data.hasEvoGem
-          ? `<div class="text-[11px] font-black text-sky-600 mt-1">💎 進化の宝石あり！（Lv.${data.stage === 0 ? 3 : 6}で進化）</div>`
-          : `<div class="text-[11px] font-black text-amber-600 mt-1">⚔️ 次の進化にはパズルで1勝が必要だよ</div>`;
-      document.getElementById('home-hero-card').innerHTML = `
-        <div class="w-64 h-64 mx-auto rounded-3xl bg-pink-50 flex items-center justify-center overflow-hidden shadow-inner float-anim">
-          ${getCharVisualHTML(h, data.stage, 'text-8xl')}
-        </div>
-        <div>
-          <div class="inline-block text-[10px] font-black px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-600 mb-1">${factionBadge}・${STAGE_NAMES[data.stage]}</div>
-          <h2 class="text-xl font-black text-slate-800">${h.name} <span class="text-sm text-pink-500">Lv.${data.level}</span></h2>
-          <p class="text-xs font-bold text-slate-500 mt-0.5">${h.desc}</p>
-          ${evoStatus}
-        </div>
-        <div class="space-y-1 text-left">
-          <div class="flex justify-between text-[11px] font-black text-slate-600">
-            <span>EXP ${data.exp}/${nextExp}</span>
-            <span>まほう：${h.magic}</span>
-          </div>
-          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
-            <div class="h-full bg-gradient-to-r from-pink-400 to-purple-400" style="width:${pct}%"></div>
-          </div>
-        </div>
-      `;
-      const owned = state.ownedPartners || ['hanamiru'];
-      document.getElementById('home-hero-tabs').innerHTML = ALL_CHARS.map(ch => {
-        const isOwned = owned.includes(ch.id);
-        const isSelected = ch.id === state.selectedHero;
-        if (!isOwned) {
-          return `
-            <div class="rounded-2xl p-1.5 text-center border-2 border-dashed border-slate-200 bg-slate-50/70 opacity-70">
-              <div class="w-12 h-12 mx-auto rounded-xl flex items-center justify-center text-lg font-black text-slate-300">？</div>
-              <div class="text-[9px] font-black text-slate-400 mt-0.5 truncate">未ゲット</div>
-            </div>`;
-        }
-        return `
-          <button onclick="selectHero('${ch.id}')" class="btn-candy rounded-2xl p-1.5 text-center border-2 ${isSelected ? 'border-pink-400 bg-pink-50' : 'border-white bg-white/80'}">
-            <div class="w-12 h-12 mx-auto rounded-xl overflow-hidden flex items-center justify-center">${getCharVisualHTML(ch, state.heroes[ch.id].stage, 'text-3xl')}</div>
-            <div class="text-[9px] font-black text-slate-700 mt-0.5 truncate">${ch.name}</div>
-          </button>`;
-      }).join('');
-    }
+          ? `<button onclick="evolveActiveHero()" class="btn-candy mt-1 px-3 py-1 rounded-xl bg-amber-400 text-white text-xs font-black">✨ 進化する！</button>`
+          : '';
+      document.getElementById('home-hero-trait').innerHTML = evoStatus;
 
-    function selectHero(id) {
-      if (!state.ownedPartners || !state.ownedPartners.includes(id)) {
-        showModal('🔒', 'まだゲットしていないよ', 'パズルバトルで勝利して\n相棒にしよう！');
-        return;
+      const switcher = document.getElementById('home-style-switcher');
+      switcher.innerHTML = '';
+      if (data.stage >= 2) {
+        const unlocked = data.unlockedStyles && data.unlockedStyles.length ? data.unlockedStyles : ['idol'];
+        unlocked.forEach(sid => {
+          const st = STYLES.find(s => s.id === sid);
+          if (!st) return;
+          const btn = document.createElement('button');
+          btn.className = `px-2 py-1 rounded-lg text-xs font-black border ${data.currentStyle === sid ? 'bg-purple-500 text-white border-purple-600' : 'bg-white text-gray-700 border-gray-200'}`;
+          btn.textContent = st.emoji;
+          btn.onclick = () => { data.currentStyle = sid; renderHome(); };
+          switcher.appendChild(btn);
+        });
       }
-      state.selectedHero = id;
-      saveState();
-      playSfx('C5', '16n');
-      renderHome();
+
+      const tabs = document.getElementById('home-partner-tabs');
+      tabs.innerHTML = '';
+      ALL_CHARS.forEach(c => {
+        if (!state.chars[c.id].owned) return;
+        const btn = document.createElement('button');
+        btn.className = `flex-shrink-0 w-14 h-14 rounded-2xl border-2 p-1 bg-white flex flex-col items-center justify-center ${state.activeHero === c.id ? 'border-pink-500 shadow' : 'border-gray-200 opacity-70'}`;
+        btn.innerHTML = `<span class="text-xl">${c.emoji}</span><span class="text-[8px] font-black truncate w-full text-center">${c.name}</span>`;
+        btn.onclick = () => { state.activeHero = c.id; renderHome(); };
+        tabs.appendChild(btn);
+      });
     }
 
+    // ====== 育成 ======
     function renderNurture() {
-      document.getElementById('nurture-coins').textContent = state.coins;
-      const h = getCharById(state.selectedHero);
-      const data = state.heroes[h.id];
-      const nextExp = data.level * 50;
-      const pct = Math.min(100, Math.round((data.exp / nextExp) * 100));
-      const evoStatus = data.stage >= 2
-        ? (() => {
-            const stObj = STYLES.find(s => s.id === (data.currentStyle || 'idol')) || STYLES[0];
-            return `<div class="text-[11px] font-black text-purple-600 mt-1">${stObj.emoji} ${stObj.name}（${(data.unlockedStyles || ['idol']).length}/8解放）</div>`;
-          })()
-        : data.hasEvoGem
-          ? `<div class="text-[11px] font-black text-sky-600 mt-1">💎 進化の宝石あり！（Lv.${data.stage === 0 ? 3 : 6}で進化）</div>`
-          : `<div class="text-[11px] font-black text-amber-600 mt-1">⚔️ 次の進化にはパズルで1勝が必要だよ</div>`;
-      document.getElementById('home-hero-card').innerHTML = `
-        <div class="w-32 h-32 mx-auto rounded-3xl bg-pink-50 flex items-center justify-center overflow-hidden shadow-inner float-anim">
-          ${getCharVisualHTML(h, data.stage)}
-        </div>
-        <div>
-          <div class="inline-block text-[10px] font-black px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-600 mb-1">${STAGE_NAMES[data.stage]}</div>
-          <h2 class="text-xl font-black text-slate-800">${h.name} <span class="text-sm text-pink-500">Lv.${data.level}</span></h2>
-          <p class="text-xs font-bold text-slate-500 mt-0.5">${h.desc}</p>
-          ${evoStatus}
-        </div>
-        <div class="space-y-1 text-left">
-          <div class="flex justify-between text-[11px] font-black text-slate-600">
-            <span>EXP ${data.exp}/${nextExp}</span>
-            <span>まほう：${h.magic}</span>
-          </div>
-          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
-            <div class="h-full bg-gradient-to-r from-pink-400 to-purple-400" style="width:${pct}%"></div>
-          </div>
-        </div>
-      `;
-      document.getElementById('home-hero-tabs').innerHTML = HEROES.map(hero => `
-        <button onclick="selectHero('${hero.id}')" class="btn-candy rounded-2xl p-2 text-center border-2 ${hero.id === state.selectedHero ? 'border-pink-400 bg-pink-50' : 'border-white bg-white/80'}">
-          <div class="w-10 h-10 mx-auto rounded-xl overflow-hidden flex items-center justify-center">${getCharVisualHTML(hero, state.heroes[hero.id].stage, 'text-2xl')}</div>
-          <div class="text-[10px] font-black text-slate-700 mt-0.5 truncate">${hero.name}</div>
-        </button>
-      `).join('');
+      const heroObj = ALL_CHARS.find(c => c.id === state.activeHero);
+      const data = state.chars[heroObj.id];
+      document.getElementById('nurture-visual').innerHTML = getCharVisualHTML(heroObj, data.stage, data.stage >= 2 ? data.currentStyle : null);
+      document.getElementById('nurture-name').textContent = `${heroObj.emoji} ${heroObj.name} (${STAGE_NAMES[data.stage]})`;
+      document.getElementById('nurture-aff').textContent = data.aff;
+      document.getElementById('nurture-aff-bar').style.width = Math.min(100, data.aff) + '%';
+      document.getElementById('nurture-lvl').textContent = data.lvl;
+      document.getElementById('nurture-exp').textContent = data.exp;
     }
 
-    function selectHero(id) {
-      state.selectedHero = id;
-      saveState();
-      playSfx('C5', '16n');
-      renderHome();
-    }
-
-    function renderNurture() {
-      document.getElementById('nurture-coins').textContent = state.coins;
-      const h = HEROES.find(x => x.id === state.selectedHero);
-      const data = state.heroes[h.id];
-      const nextExp = data.level * 50;
-      const needLv = data.stage === 0 ? 3 : 6;
-      const unlocked = data.unlockedStyles || ['idol'];
-      const styleSection = data.stage >= 2 ? `
-        <div class="text-left space-y-1.5 pt-2 border-t border-pink-100">
-          <div class="flex items-center justify-between text-xs font-black text-purple-700">
-            <span>👗 スタイルチェンジ</span>
-            <span class="text-[10px]">${unlocked.length} / 8</span>
-          </div>
-          <div class="grid grid-cols-2 gap-1.5">
-            ${STYLES.map(st => {
-              const isUnlocked = unlocked.includes(st.id);
-              const isCurrent = (data.currentStyle || 'idol') === st.id;
-              if (isUnlocked) {
-                return `<button onclick="changeStyle('${st.id}')" class="btn-candy p-2 rounded-xl text-left border-2 ${isCurrent ? 'border-purple-500 bg-purple-50' : 'border-pink-100 bg-white'}">
-                  <div class="text-[11px] font-black text-slate-700">${st.emoji} ${st.name}</div>
-                  <div class="text-[9px] font-bold text-slate-500 truncate">${st.desc}</div>
-                </button>`;
-              }
-              return `<div class="p-2 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/70 opacity-70">
-                <div class="text-[11px] font-black text-slate-400">🔒 ${st.name}</div>
-                <div class="text-[9px] font-bold text-slate-400 truncate">必要: ${st.item}</div>
-              </div>`;
-            }).join('')}
-          </div>
-        </div>` : '';
-      const evoHint = data.stage >= 2
-        ? `<div class="text-[11px] font-black text-purple-600 bg-purple-50 rounded-xl p-2">👑 変身後！パズル勝利で新スタイル解放アイテムをゲット</div>`
-        : data.hasEvoGem
-          ? `<div class="text-[11px] font-black text-sky-600 bg-sky-50 rounded-xl p-2">💎 進化の宝石をゲット済み！Lv.${needLv}で進化するよ</div>`
-          : `<div class="text-[11px] font-black text-amber-700 bg-amber-50 rounded-xl p-2">🔒 進化条件：Lv.${needLv} ＆ パズルバトルで1勝（進化の宝石ゲット）</div>`;
-      document.getElementById('nurture-content').innerHTML = `
-        <div class="w-60 h-60 mx-auto rounded-3xl bg-pink-50 flex items-center justify-center overflow-hidden shadow-inner float-anim">
-          ${getCharVisualHTML(h, data.stage, 'text-8xl')}
-        </div>
-        <h2 class="text-xl font-black text-slate-800">${h.name} Lv.${data.level}</h2>
-        <div class="text-xs font-bold text-pink-600">${STAGE_NAMES[data.stage]}</div>
-        <div class="grid grid-cols-2 gap-2 text-xs font-black bg-pink-50/70 rounded-2xl p-2.5">
-          <div>EXP: ${data.exp}/${nextExp}</div>
-          <div>魔力: ${data.mp}</div>
-        </div>
-        ${evoHint}
-        ${styleSection}
-      `;
-    }
-
-    function changeStyle(styleId) {
-      const h = getCharById(state.selectedHero);
-      const data = state.heroes[h.id];
-      if (!data.unlockedStyles || !data.unlockedStyles.includes(styleId)) return;
-      data.currentStyle = styleId;
-      saveState();
-      const stObj = STYLES.find(s => s.id === styleId);
-      playSfx('E5', '16n');
-      showModal(stObj.emoji, 'モードチェンジ！', `${h.name}が【${stObj.name}】に\nスタイルチェンジしたよ！\n\n${stObj.desc}`);
+    function doNurture(type) {
+      const heroObj = ALL_CHARS.find(c => c.id === state.activeHero);
+      const data = state.chars[heroObj.id];
+      data.aff = Math.min(100, data.aff + (type === 'feed' ? 15 : 10));
+      data.exp += type === 'train' ? 35 : 20;
+      if (data.exp >= 100) {
+        data.exp -= 100;
+        data.lvl++;
+        playSfx('C5', '8n');
+      }
+      checkEvolution(heroObj, data);
       renderNurture();
     }
 
     function checkEvolution(heroObj, data) {
-      if (!data || data.stage >= 2) return false;
-      const needLv = data.stage === 0 ? 3 : 6;
-      if (data.level >= needLv && data.hasEvoGem) {
-        data.stage += 1;
-        data.hasEvoGem = false;
-        markDiscovered(heroObj.id, data.stage);
-        return true;
+      if (data.stage === 0 && data.lvl >= 2) {
+        data.stage = 1;
+        if (!data.unlockedStages.includes(1)) data.unlockedStages.push(1);
+        showMsg(`✨ ${heroObj.name} が「せいちょう期」に進化した！`);
+      } else if (data.stage === 1 && data.lvl >= 3) {
+        data.stage = 2;
+        if (!data.unlockedStages.includes(2)) data.unlockedStages.push(2);
+        if (!data.unlockedStyles.includes('idol')) data.unlockedStyles.push('idol');
+        data.currentStyle = 'idol';
+        showMsg(`👑 ${heroObj.name} が「プリンセス期」に進化した！`);
       }
-      return false;
     }
 
-    function addExpToSelected(amount) {
-      const h = getCharById(state.selectedHero);
-      const data = state.heroes[h.id];
-      data.exp += amount;
-      let leveledUp = false;
-      while (data.exp >= data.level * 50) {
-        data.exp -= data.level * 50;
-        data.level++;
-        leveledUp = true;
-      }
-      const evolved = checkEvolution(h, data);
-      saveState();
-      return { hero: h, data, leveledUp, evolved };
-    }
-
-    function doNurture(type) {
-      const h = getCharById(state.selectedHero);
-      const data = state.heroes[h.id];
-      if (type === 'snack') {
-        const res = addExpToSelected(25);
-        playSfx('E5', '16n');
-        if (res.evolved) {
-          showModal('✨', 'しんか！', `${h.name}が【${STAGE_NAMES[data.stage]}】に進化したよ！`);
-        } else {
-          showModal('🍓', 'おいしい！', `${h.name}のEXPが25あがったよ！`);
-        }
-      } else if (type === 'play') {
-        state.coins += 15;
-        const res = addExpToSelected(20);
-        playSfx('G5', '16n');
-        if (res.evolved) {
-          showModal('✨', 'しんか！', `${h.name}が【${STAGE_NAMES[data.stage]}】に進化したよ！\n🪙 +15`);
-        } else {
-          showModal('🎈', 'たのしかったね！', `${h.name}のEXP+20 / 🪙 +15！`);
-        }
-      } else if (type === 'talk') {
-        data.mp = Math.min(100, data.mp + 15);
-        saveState();
-        playSfx('A5', '16n');
-        showModal('💬', 'なかよし度アップ！', `${h.name}の魔力が15あがったよ！（現在 ${data.mp}）`);
-      }
-      renderNurture();
+    // ====== 図鑑 ======
+    function openDex() {
+      showScreen('dex');
+      renderDex();
     }
 
     function renderDex() {
-      const buildCardRow = (charObj, isHero) => {
-        const nameColor = isHero ? 'text-pink-600' : 'text-purple-700';
-        const subText = isHero ? `まほう：${charObj.magic}` : `妨害：${charObj.hazardName}`;
-        const slotBg = isHero ? 'bg-pink-50 border-pink-200' : 'bg-purple-50 border-purple-200';
-        const cardsHtml = [0, 1, 2].map(stageIdx => {
-          const unlocked = !!(state.discovered && state.discovered[`${charObj.id}_${stageIdx}`]);
-          if (unlocked) {
-            return `
-              <button onclick="openDexZoom('${charObj.id}', ${stageIdx}, null)" class="btn-candy rounded-xl border-2 ${slotBg} p-1.5 flex flex-col items-center justify-between gap-1 cursor-pointer">
-                <div class="w-full aspect-square rounded-lg overflow-hidden bg-white/70 flex items-center justify-center">
-                  ${getCharVisualHTML(charObj, stageIdx, 'text-4xl')}
-                </div>
-                <div class="text-[10px] font-black text-slate-600 text-center leading-tight">${STAGE_NAMES[stageIdx]}</div>
-              </button>`;
-          }
-          return `
-            <div class="rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/80 p-1.5 flex flex-col items-center justify-between gap-1">
-              <div class="w-full aspect-square rounded-lg flex items-center justify-center text-3xl font-black text-slate-300">？</div>
-              <div class="text-[10px] font-black text-slate-400 text-center leading-tight">${STAGE_NAMES[stageIdx]}</div>
+      const list = document.getElementById('dex-list');
+      list.innerHTML = '';
+      ALL_CHARS.forEach(c => {
+        const data = state.chars[c.id];
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl p-3 border-2 border-purple-100 shadow-sm';
+        const groupBadge = c.group === 'angel' ? 'bg-pink-100 text-pink-600' : 'bg-purple-100 text-purple-600';
+        let stagesHtml = '';
+        for (let st = 0; st < 3; st++) {
+          const unlocked = data.unlockedStages && data.unlockedStages.includes(st);
+          stagesHtml += `
+            <div onclick="${unlocked ? `openDexZoom('${c.id}', ${st}, null)` : ''}" class="aspect-square rounded-xl border ${unlocked ? 'border-pink-200 bg-pink-50 cursor-pointer' : 'border-gray-200 bg-gray-100'} flex flex-col items-center justify-center p-1">
+              ${unlocked ? getCharVisualHTML(c, st, null, 'w-full h-14') : '<span class="text-2xl text-gray-300">？</span>'}
+              <span class="text-[9px] font-black mt-0.5">${STAGE_NAMES[st]}</span>
             </div>`;
-        }).join('');
-
-        let stylesHtml = '';
-        const heroData = state.heroes[charObj.id] || {};
-        const isEvolvedToFinal = !!(state.discovered && state.discovered[`${charObj.id}_2`]);
-        const unlockedStyles = isEvolvedToFinal ? (heroData.unlockedStyles || ['idol']) : [];
-        const styleCards = STYLES.map(st => {
-          const isUnlocked = unlockedStyles.includes(st.id);
-          if (isUnlocked) {
-            return `
-              <button onclick="openDexZoom('${charObj.id}', 2, ${st.imgIdx})" class="btn-candy rounded-xl border-2 border-purple-200 bg-purple-50/60 p-1 flex flex-col items-center gap-0.5 cursor-pointer">
-                <div class="w-full aspect-square rounded-lg overflow-hidden bg-white/80 flex items-center justify-center">
-                  <img src="images/${charObj.id}_${st.imgIdx}.png" alt="${charObj.name} ${st.name}" class="w-full h-full object-contain" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
-                  <div class="w-full h-full items-center justify-center text-2xl" style="display:none;">${st.emoji}</div>
-                </div>
-                <div class="text-[9px] font-black text-slate-600 text-center leading-tight truncate w-full">${st.name}</div>
-              </button>`;
-          }
-          return `
-            <div class="rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/80 p-1 flex flex-col items-center gap-0.5">
-              <div class="w-full aspect-square rounded-lg flex items-center justify-center text-xl font-black text-slate-300">？</div>
-              <div class="text-[9px] font-black text-slate-400 text-center leading-tight truncate w-full">${st.name}</div>
+        }
+        let stylesHtml = `<div class="mt-2 text-[10px] font-black text-purple-600">👗 変身スタイル（8パターン）</div><div class="grid grid-cols-4 gap-1.5 mt-1">`;
+        STYLES.forEach(st => {
+          const has = data.unlockedStyles && data.unlockedStyles.includes(st.id);
+          stylesHtml += `
+            <div onclick="${has ? `openDexZoom('${c.id}', 2, '${st.id}')` : ''}" class="aspect-square rounded-lg border ${has ? 'border-purple-200 bg-purple-50 cursor-pointer' : 'border-gray-200 bg-gray-100'} flex flex-col items-center justify-center p-0.5">
+              ${has ? getCharVisualHTML(c, 2, st.id, 'w-full h-10') : '<span class="text-lg text-gray-300">？</span>'}
+              <span class="text-[8px] font-bold truncate w-full text-center">${has ? st.emoji : '？'}</span>
             </div>`;
-        }).join('');
-        stylesHtml = `
-          <div class="pt-2 border-t border-pink-100 space-y-1.5">
-            <div class="flex items-center justify-between text-[10px] font-black text-purple-600">
-              <span>👗 変身スタイル</span>
-              <span>${unlockedStyles.length} / 8</span>
-            </div>
-            <div class="grid grid-cols-4 gap-1.5">${styleCards}</div>
-          </div>`;
-
-        return `
-          <div class="glass-card rounded-2xl p-3 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="font-black text-sm ${nameColor}">${charObj.name}</div>
-              <div class="text-[10px] font-bold text-slate-500">${subText}</div>
-            </div>
-            <div class="grid grid-cols-3 gap-2">
-              ${cardsHtml}
-            </div>
-            ${stylesHtml}
-          </div>`;
-      };
-
-      const totalCards = (HEROES.length + ENEMIES.length) * 3;
-      const unlockedCount = [...HEROES, ...ENEMIES].reduce((acc, c) => {
-        return acc + [0, 1, 2].filter(s => state.discovered && state.discovered[`${c.id}_${s}`]).length;
-      }, 0);
-
-      const heroHtml = HEROES.map(h => buildCardRow(h, true)).join('');
-      const enemyHtml = ENEMIES.map(e => buildCardRow(e, false)).join('');
-      document.getElementById('dex-list').innerHTML = `
-        <div class="glass-card rounded-2xl px-3 py-2 flex items-center justify-between text-xs font-black">
-          <span class="text-slate-600">📚 カードフォルダー</span>
-          <span class="text-pink-600">${unlockedCount} / ${totalCards}</span>
-        </div>
-        <div class="text-xs font-black text-pink-600 px-1">🪽 天使</div>
-        ${heroHtml}
-        <div class="text-xs font-black text-purple-700 px-1 pt-2">😈 魔族</div>
-        ${enemyHtml}
-      `;
+        });
+        stylesHtml += `</div>`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-2">
+            <div class="font-black text-sm">${c.emoji} ${c.name}</div>
+            <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${groupBadge}">${c.group === 'angel' ? '天使' : '魔族'}</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">${stagesHtml}</div>
+          ${stylesHtml}
+        `;
+        list.appendChild(card);
+      });
     }
 
+    function openDexZoom(charId, stage, styleId) {
+      const c = ALL_CHARS.find(x => x.id === charId);
+      const stObj = styleId ? STYLES.find(s => s.id === styleId) : null;
+      document.getElementById('dex-zoom-img').innerHTML = getCharVisualHTML(c, stage, styleId);
+      document.getElementById('dex-zoom-title').textContent = `${c.name}（${stObj ? stObj.name : STAGE_NAMES[stage]}）`;
+      document.getElementById('dex-zoom-desc').textContent = stObj
+        ? `【特徴】${stObj.desc} ／ 【特性】${stObj.trait}`
+        : `${c.group === 'angel' ? '天使' : '魔族'}の「${STAGE_NAMES[stage]}」のすがた`;
+      document.getElementById('dex-zoom-modal').classList.remove('hidden');
+    }
+    function closeDexZoom() {
+      document.getElementById('dex-zoom-modal').classList.add('hidden');
+    }
+
+    // ====== ショップ ======
+    function openShop() {
+      showScreen('shop');
+      renderShop();
+    }
     function renderShop() {
       document.getElementById('shop-coins').textContent = state.coins;
+      const list = document.getElementById('shop-list');
+      list.innerHTML = '';
+      STYLES.forEach(st => {
+        const row = document.createElement('div');
+        row.className = 'bg-white rounded-2xl p-3 border border-amber-200 flex items-center justify-between';
+        row.innerHTML = `
+          <div>
+            <div class="font-black text-sm">${st.emoji} ${st.name}</div>
+            <div class="text-[10px] font-bold text-gray-500">${st.trait}</div>
+          </div>
+          <button onclick="buyStyle('${st.id}')" class="btn-candy px-3 py-1.5 rounded-xl bg-amber-400 text-white font-black text-xs">🪙 100</button>
+        `;
+        list.appendChild(row);
+      });
     }
-
-    function buyItem(item, price) {
-      if (state.coins < price) {
-        showModal('💦', 'コインがたりないよ', 'パズルや「あそぶ」でコインをあつめよう！');
-        return;
-      }
-      state.coins -= price;
-      if (item === 'potion') {
-        state.items.potion = (state.items.potion || 0) + 1;
-        saveState();
-        showModal('🧪', 'かったよ！', '浄化ポーションを1つてにいれたよ！');
-      } else if (item === 'cake') {
-        addExpToSelected(80);
-        showModal('🎂', 'かったよ！', 'ほしぞらケーキでEXP+80！');
-      }
+    function buyStyle(styleId) {
+      const data = state.chars[state.activeHero];
+      if (state.coins < 100) return showMsg('コインがたりません！');
+      if (data.stage < 2) return showMsg('プリンセス期に進化すると買えるよ！');
+      if (data.unlockedStyles.includes(styleId)) return showMsg('もう持っています！');
+      state.coins -= 100;
+      data.unlockedStyles.push(styleId);
+      data.currentStyle = styleId;
+      showMsg('スタイルを解放した！');
       renderShop();
     }
 
-    // --- パズルバトル ---
+    // ====== パズルバトル ======
     function startRandomBattle() {
-      const candidates = ALL_CHARS.filter(c => c.id !== state.selectedHero);
-      const opponent = candidates[Math.floor(Math.random() * candidates.length)];
-      startBattle(opponent.id);
+      const candidates = ALL_CHARS.filter(c => c.id !== state.activeHero);
+      const boss = candidates[Math.floor(Math.random() * candidates.length)];
+      startBattle(boss);
     }
 
-    function startBattleSetup() {
-      startRandomBattle();
-    }
+    function startBattle(boss) {
+      const heroObj = ALL_CHARS.find(c => c.id === state.activeHero);
+      const heroData = state.chars[heroObj.id];
+      const bossStage = Math.min(2, heroData.stage + (Math.random() < 0.4 ? 1 : 0));
+      const hpScale = [1.0, 1.35, 1.75][bossStage];
+      const scaledBossHp = Math.round(boss.baseHp * hpScale);
+      const scaledAttackAmount = boss.baseAtk + bossStage;
+      const activeStyle = getActiveStyleObj(heroObj, heroData);
 
-    function setDifficulty(i) {
-      state.difficulty = i;
-      saveState();
-      renderHome();
-    }
-
-    function startBattle(enemyId) {
-      const boss = getCharById(enemyId);
-      const diff = DIFFICULTIES[state.difficulty];
-      const heroObj = getCharById(state.selectedHero);
-      const heroData = state.heroes[heroObj.id];
-      // 相手の進化段階は自分の相棒と同等か一つ上まで（最大2）
-      const minBossStage = heroData.stage;
-      const maxBossStage = Math.min(2, heroData.stage + 1);
-      const bossStage = minBossStage + Math.floor(Math.random() * (maxBossStage - minBossStage + 1));
-      // 進化段階が上がるにつれてHP・攻撃力（妨害量）が上昇
-      const stageHpMult = [1.0, 1.35, 1.75][bossStage] || 1.0;
-      const scaledBossHp = Math.round(diff.bossHp * stageHpMult);
-      const scaledAttackAmount = diff.amount + bossStage;
-      // バトルで出会った相手の現在の段階を図鑑に記録
-      markDiscovered(boss.id, bossStage);
-      saveState();
       battle = {
         boss,
         bossStage,
         bossHp: scaledBossHp,
         maxBossHp: scaledBossHp,
         attackAmount: scaledAttackAmount,
-        diff,
+        activeStyle,
+        diff: DIFFICULTIES[0],
         score: 0,
         chain: 0,
-        mp: Math.max(30, state.heroes[state.selectedHero].mp),
-        grid: Array.from({ length: 10 }, () => Array(6).fill(null)),
-        pair: null,
+        mp: 0,
         active: true,
-        isResolving: false
+        grid: Array.from({ length: 10 }, () => Array(6).fill(null)),
+        piece: null
       };
-      spawnPair();
-      showScreen('screen-puzzle');
-      document.getElementById('battle-hero-icon').innerHTML = getCharVisualHTML(heroObj, heroData.stage, 'text-2xl');
-      document.getElementById('battle-hero-name').textContent = heroObj.name;
-      document.getElementById('battle-boss-icon').innerHTML = getCharVisualHTML(boss, bossStage, 'text-4xl');
-      document.getElementById('battle-boss-name').textContent = boss.name;
+
+      const magicCostEl = document.getElementById('battle-magic-cost');
+      if (magicCostEl) magicCostEl.textContent = activeStyle ? activeStyle.magicCost : 30;
+
+      showScreen('battle');
+      spawnPiece();
       renderBattleUI();
       clearInterval(fallTimer);
       clearInterval(attackTimer);
-      fallTimer = setInterval(stepFall, diff.speed);
-      attackTimer = setInterval(triggerBossAttack, diff.attackMs);
+      fallTimer = setInterval(() => { if (battle && battle.active) movePiece(1, 0); }, 750);
+      attackTimer = setInterval(() => { if (battle && battle.active) triggerBossAttack(); }, 9000);
     }
 
-    function showBossDamage(dmg, chain) {
-      const layer = document.getElementById('battle-dmg-layer');
-      const bossIcon = document.getElementById('battle-boss-icon');
-      if (layer) {
-        const el = document.createElement('div');
-        el.className = 'dmg-popup';
-        el.textContent = chain > 1 ? `-${dmg}! (${chain}連鎖)` : `-${dmg}!`;
-        layer.appendChild(el);
-        setTimeout(() => el.remove(), 880);
+    function spawnPiece() {
+      const c1 = Math.floor(Math.random() * PUZZLE_COLORS.length);
+      const c2 = Math.floor(Math.random() * PUZZLE_COLORS.length);
+      battle.piece = { r: 0, c: 2, rot: 0, colors: [c1, c2] };
+    }
+
+    function getPieceCells(p) {
+      const offsets = [[0, 0], [p.rot === 0 ? 1 : p.rot === 2 ? -1 : 0, p.rot === 1 ? 1 : p.rot === 3 ? -1 : 0]];
+      return offsets.map((off, i) => ({ r: p.r + off[0], c: p.c + off[1], color: p.colors[i] }));
+    }
+
+    function canPlace(p) {
+      return getPieceCells(p).every(cell => cell.r >= 0 && cell.r < 10 && cell.c >= 0 && cell.c < 6 && !battle.grid[cell.r][cell.c]);
+    }
+
+    function movePiece(dr, dc) {
+      if (!battle || !battle.active || !battle.piece) return;
+      const next = { ...battle.piece, r: battle.piece.r + dr, c: battle.piece.c + dc };
+      if (canPlace(next)) {
+        battle.piece = next;
+      } else if (dr === 1) {
+        lockPiece();
       }
-      if (bossIcon) {
-        bossIcon.classList.remove('hit-shake');
-        void bossIcon.offsetWidth;
-        bossIcon.classList.add('hit-shake');
-      }
+      renderBattleBoard();
     }
 
-    function spawnPair() {
-      const c1 = Math.floor(Math.random() * 4);
-      const c2 = Math.floor(Math.random() * 4);
-      battle.pair = { r: 0, c: 2, dir: 0, c1, c2 }; // dir 0:上, 1:右, 2:下, 3:左
-      if (battle.grid[0][2]) {
-        endBattle(false, false);
-      }
+    function rotatePiece() {
+      if (!battle || !battle.active || !battle.piece) return;
+      const next = { ...battle.piece, rot: (battle.piece.rot + 1) % 4 };
+      if (canPlace(next)) battle.piece = next;
+      renderBattleBoard();
     }
 
-    function getPairCells(p) {
-      const dr = [-1, 0, 1, 0][p.dir];
-      const dc = [0, 1, 0, -1][p.dir];
-      return [
-        { r: p.r, c: p.c, color: p.c1 },
-        { r: p.r + dr, c: p.c + dc, color: p.c2 }
-      ];
-    }
-
-    function isValidPair(p) {
-      return getPairCells(p).every(cell => {
-        if (cell.c < 0 || cell.c >= 6 || cell.r >= 10) return false;
-        if (cell.r >= 0 && battle.grid[cell.r][cell.c]) return false;
-        return true;
+    function lockPiece() {
+      getPieceCells(battle.piece).forEach(cell => {
+        if (cell.r >= 0 && cell.r < 10 && cell.c >= 0 && cell.c < 6) {
+          battle.grid[cell.r][cell.c] = { color: cell.color, hazard: false };
+        }
       });
-    }
-
-    function movePair(dc) {
-      if (!battle || !battle.active || !battle.pair || battle.isResolving) return;
-      const np = { ...battle.pair, c: battle.pair.c + dc };
-      if (isValidPair(np)) {
-        battle.pair = np;
-        renderBoard();
+      battle.piece = null;
+      applyGravity();
+      battle.chain = 0;
+      resolveMatches();
+      if (battle && battle.active) {
+        spawnPiece();
+        if (!canPlace(battle.piece)) endBattle(false, false);
       }
-    }
-
-    function rotatePair() {
-      if (!battle || !battle.active || !battle.pair || battle.isResolving) return;
-      const np = { ...battle.pair, dir: (battle.pair.dir + 1) % 4 };
-      if (isValidPair(np)) {
-        battle.pair = np;
-        playSfx('A4', '32n');
-        renderBoard();
-      }
-    }
-
-    function dropPair() {
-      if (!battle || !battle.active || battle.isResolving) return;
-      stepFall();
-    }
-
-    function stepFall() {
-      if (!battle || !battle.active || !battle.pair || battle.isResolving) return;
-      const np = { ...battle.pair, r: battle.pair.r + 1 };
-      if (isValidPair(np)) {
-        battle.pair = np;
-        renderBattleUI();
-      } else {
-        getPairCells(battle.pair).forEach(cell => {
-          if (cell.r >= 0 && cell.r < 10 && cell.c >= 0 && cell.c < 6) {
-            battle.grid[cell.r][cell.c] = { color: cell.color, hazard: null };
-          }
-        });
-        battle.pair = null;
-        applyGravity();
-        renderBattleUI();
-        resolveMatchesStep();
-      }
+      renderBattleUI();
     }
 
     function applyGravity() {
       for (let c = 0; c < 6; c++) {
-        let write = 9;
+        let writeRow = 9;
         for (let r = 9; r >= 0; r--) {
-          if (battle.grid[r][c]) {
-            const val = battle.grid[r][c];
-            battle.grid[r][c] = null;
-            battle.grid[write][c] = val;
-            write--;
+          if (battle.grid[r][c] !== null) {
+            if (r !== writeRow) {
+              battle.grid[writeRow][c] = battle.grid[r][c];
+              battle.grid[r][c] = null;
+            }
+            writeRow--;
           }
         }
       }
     }
 
-    function resolveMatchesStep() {
-      if (!battle || !battle.active) return;
-      battle.isResolving = true;
-      battle.chain = 0;
+    function resolveMatches() {
+      let loopGuard = 0;
+      while (battle && battle.active && loopGuard < 10) {
+        loopGuard++;
+        const visited = Array.from({ length: 10 }, () => Array(6).fill(false));
+        const toClear = [];
 
-      const sleep = (ms) => new Promise(res => setTimeout(res, ms));
+        for (let r = 0; r < 10; r++) {
+          for (let c = 0; c < 6; c++) {
+            const cell = battle.grid[r][c];
+            if (!cell || cell.hazard || visited[r][c]) continue;
+            const color = cell.color;
+            const group = [];
+            const queue = [[r, c]];
+            visited[r][c] = true;
 
-      (async () => {
-        while (battle && battle.active) {
-          const visited = Array.from({ length: 10 }, () => Array(6).fill(false));
-          let cleared = 0;
-          const toClear = [];
-
-          for (let r = 0; r < 10; r++) {
-            for (let c = 0; c < 6; c++) {
-              if (!battle.grid[r][c] || visited[r][c]) continue;
-              const color = battle.grid[r][c].color;
-              const group = [];
-              const stack = [[r, c]];
-              visited[r][c] = true;
-              while (stack.length) {
-                const [cr, cc] = stack.pop();
-                group.push([cr, cc]);
-                [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr, dc]) => {
-                  const nr = cr + dr, nc = cc + dc;
-                  if (nr >= 0 && nr < 10 && nc >= 0 && nc < 6 && !visited[nr][nc] && battle.grid[nr][nc] && battle.grid[nr][nc].color === color) {
+            while (queue.length > 0) {
+              const [cr, cc] = queue.shift();
+              group.push([cr, cc]);
+              const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+              for (const [dr, dc] of dirs) {
+                const nr = cr + dr;
+                const nc = cc + dc;
+                if (nr >= 0 && nr < 10 && nc >= 0 && nc < 6 && !visited[nr][nc]) {
+                  const nCell = battle.grid[nr][nc];
+                  if (nCell && !nCell.hazard && nCell.color === color) {
                     visited[nr][nc] = true;
-                    stack.push([nr, nc]);
+                    queue.push([nr, nc]);
                   }
-                });
-              }
-              if (group.length >= 4) {
-                toClear.push(...group);
-                cleared += group.length;
+                }
               }
             }
+
+            if (group.length >= 4) {
+              toClear.push(...group);
+            }
           }
-
-          if (cleared === 0) break;
-
-          // 1段分を消す
-          toClear.forEach(([gr, gc]) => { battle.grid[gr][gc] = null; });
-          battle.chain++;
-          const dmg = cleared * 6 * battle.chain;
-          battle.bossHp = Math.max(0, battle.bossHp - dmg);
-          battle.score += dmg * 10;
-          battle.mp = Math.min(100, battle.mp + cleared * 3);
-          playSfx('G5', '16n');
-          showBossDamage(dmg, battle.chain);
-          renderBattleUI();
-
-          if (battle.bossHp <= 0) {
-            await sleep(450);
-            endBattle(true, false);
-            return;
-          }
-
-          // 消えたあと少し待ってから落下
-          await sleep(240);
-          if (!battle || !battle.active) return;
-          applyGravity();
-          renderBattleUI();
-
-          // 落下したあと少し待って次の段（連鎖）をチェック
-          await sleep(260);
         }
 
-        if (battle && battle.active) {
-          battle.isResolving = false;
-          spawnPair();
-          renderBattleUI();
+        if (toClear.length === 0) break;
+
+        // 消去＆隣接するおじゃまブロックも一緒に消す
+        const clearSet = new Set(toClear.map(([r, c]) => `${r},${c}`));
+        const hazardToClear = [];
+        for (const [r, c] of toClear) {
+          const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+          for (const [dr, dc] of dirs) {
+            const nr = r + dr;
+            const nc = c + dc;
+            if (nr >= 0 && nr < 10 && nc >= 0 && nc < 6 && battle.grid[nr][nc] && battle.grid[nr][nc].hazard) {
+              hazardToClear.push([nr, nc]);
+            }
+          }
         }
-      })();
+        hazardToClear.forEach(([r, c]) => clearSet.add(`${r},${c}`));
+
+        clearSet.forEach(key => {
+          const [r, c] = key.split(',').map(Number);
+          battle.grid[r][c] = null;
+        });
+
+        const cleared = clearSet.size;
+        battle.chain++;
+        const st = battle.activeStyle;
+        const atkMult = st ? st.atkMult : 1.0;
+        const chainMult = (battle.chain > 1 && st) ? st.chainBonus : 1.0;
+        const mpMult = st ? st.mpMult : 1.0;
+        const dmg = Math.round(cleared * 5 * battle.chain * atkMult * chainMult);
+        battle.bossHp = Math.max(0, battle.bossHp - dmg);
+        battle.score += dmg * 10;
+        battle.mp = Math.min(100, battle.mp + Math.round(cleared * 3 * mpMult));
+        playSfx(battle.chain > 1 ? 'A5' : 'G5', '16n');
+
+        if (battle.bossHp <= 0) {
+          endBattle(true, false);
+          break;
+        }
+
+        // 重力落下して次の連鎖をチェック
+        applyGravity();
+      }
     }
 
     function triggerBossAttack() {
       if (!battle || !battle.active) return;
       const warnEl = document.getElementById('battle-warning');
+      const st = battle.activeStyle;
+      if (st && st.guardChance > 0 && Math.random() < st.guardChance) {
+        warnEl.textContent = `🛡️ ${st.emoji}${st.name}の特性で妨害を防いだ！`;
+        setTimeout(() => { if (warnEl) warnEl.textContent = ''; }, 2500);
+        playSfx('E5', '16n');
+        return;
+      }
       warnEl.textContent = `⚠️ ${battle.boss.name}の「${battle.boss.hazardName}」攻撃！`;
       setTimeout(() => { if (warnEl) warnEl.textContent = ''; }, 2500);
       const candidates = [];
@@ -1384,191 +717,109 @@
           if (battle.grid[r][c] && !battle.grid[r][c].hazard) candidates.push([r, c]);
         }
       }
-      const amt = battle.attackAmount || battle.diff.amount;
+      let amt = battle.attackAmount || battle.diff.amount;
+      if (st && st.guardReduce > 0) amt = Math.max(1, amt - st.guardReduce);
       for (let i = 0; i < amt && candidates.length; i++) {
         const idx = Math.floor(Math.random() * candidates.length);
-        const [r, c] = candidates.splice(idx, 1)[0];
-        battle.grid[r][c].hazard = battle.boss.hazard;
+        const [rr, cc] = candidates.splice(idx, 1)[0];
+        battle.grid[rr][cc].hazard = true;
       }
-      playSfx('C4', '8n');
-      renderBoard();
-    }
-
-    function clearAllHazards() {
-      for (let r = 0; r < 10; r++) {
-        for (let c = 0; c < 6; c++) {
-          if (battle.grid[r][c]) battle.grid[r][c].hazard = null;
-        }
-      }
-      renderBoard();
+      renderBattleBoard();
     }
 
     function useHeroMagic() {
-      if (!battle || !battle.active || battle.mp < 30) return;
-      battle.mp -= 30;
-      clearAllHazards();
-      battle.bossHp = Math.max(0, battle.bossHp - 25);
-      showBossDamage(25, 1);
+      if (!battle || !battle.active) return;
+      const st = battle.activeStyle;
+      const cost = st ? st.magicCost : 30;
+      const dmg = st ? st.magicDmg : 25;
+      if (battle.mp < cost) return;
+      battle.mp -= cost;
+      for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 6; c++) {
+          if (battle.grid[r][c]) battle.grid[r][c].hazard = false;
+        }
+      }
+      battle.bossHp = Math.max(0, battle.bossHp - dmg);
       playSfx('C6', '8n');
       renderBattleUI();
       if (battle.bossHp <= 0) endBattle(true, false);
     }
 
-    function useCleanseItem() {
-      if (!battle || !battle.active || (state.items.potion || 0) <= 0) return;
-      state.items.potion--;
-      saveState();
-      clearAllHazards();
-      playSfx('E6', '8n');
-      renderBattleUI();
+    function renderBattleUI() {
+      if (!battle) return;
+      const heroObj = ALL_CHARS.find(c => c.id === state.activeHero);
+      const heroData = state.chars[heroObj.id];
+      document.getElementById('battle-hero-visual').innerHTML = getCharVisualHTML(heroObj, heroData.stage, heroData.stage >= 2 ? heroData.currentStyle : null);
+      document.getElementById('battle-hero-name').textContent = heroObj.name;
+      document.getElementById('battle-mp').textContent = battle.mp;
+      document.getElementById('battle-boss-visual').innerHTML = getCharVisualHTML(battle.boss, battle.bossStage, null);
+      document.getElementById('battle-boss-name').textContent = `${battle.boss.name} (${STAGE_NAMES[battle.bossStage]})`;
+      document.getElementById('battle-boss-hp').textContent = battle.bossHp;
+      document.getElementById('battle-boss-max-hp').textContent = battle.maxBossHp;
+      document.getElementById('battle-boss-hp-bar').style.width = Math.max(0, (battle.bossHp / battle.maxBossHp) * 100) + '%';
+      renderBattleBoard();
     }
 
-    function endBattle(win, quit) {
+    function renderBattleBoard() {
+      const board = document.getElementById('battle-board');
+      board.innerHTML = '';
+      const activeCells = battle.piece ? getPieceCells(battle.piece) : [];
+      for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 6; c++) {
+          const cell = document.createElement('div');
+          let cls = 'rounded-lg border border-white/50 ';
+          const pCell = activeCells.find(x => x.r === r && x.c === c);
+          if (pCell) {
+            cls += PUZZLE_COLORS[pCell.color];
+          } else if (battle.grid[r][c]) {
+            cls += battle.grid[r][c].hazard ? 'bg-gray-500' : PUZZLE_COLORS[battle.grid[r][c].color];
+          } else {
+            cls += 'bg-white/60';
+          }
+          cell.className = cls;
+          board.appendChild(cell);
+        }
+      }
+    }
+
+    function endBattle(win, escaped) {
       if (!battle) return;
       battle.active = false;
       clearInterval(fallTimer);
       clearInterval(attackTimer);
-      const bossId = battle.boss.id;
-      const bossName = battle.boss.name;
-      battle = null;
-
-      // パズルバトルを1回経験したら、ユーザーの段階まで敵も進化させる
-      const heroDataForEnemy = state.heroes[state.selectedHero];
-      if (!state.enemyStages) state.enemyStages = {};
-      const currentEnemyStage = state.enemyStages[bossId] || 0;
-      const targetEnemyStage = heroDataForEnemy.stage;
-      let enemyEvolvedMsg = '';
-      if (targetEnemyStage > currentEnemyStage) {
-        state.enemyStages[bossId] = targetEnemyStage;
-        for (let s = currentEnemyStage; s <= targetEnemyStage; s++) {
-          markDiscovered(bossId, s);
-        }
-        enemyEvolvedMsg = `\n👿 ${bossName}も【${STAGE_NAMES[targetEnemyStage]}】に進化したよ！`;
-      }
-      saveState();
-
-      if (quit) {
-        showScreen('screen-home');
-        return;
-      }
+      const boss = battle.boss;
+      const bossStage = battle.bossStage;
+      const heroData = state.chars[state.activeHero];
       if (win) {
-        state.coins += 60;
-        const h = getCharById(state.selectedHero);
-        const data = state.heroes[h.id];
-        let getPartnerMsg = '';
-        if (!Array.isArray(state.ownedPartners)) state.ownedPartners = ['hanamiru'];
-        if (!state.ownedPartners.includes(bossId)) {
-          state.ownedPartners.push(bossId);
-          markDiscovered(bossId, 0);
-          getPartnerMsg = `\n\n🤝 新しい相棒をゲット！\n「${bossName}」が仲間になって図鑑に追加されたよ！`;
-        }
-        let gemEventMsg = '';
-        if (data.stage < 2 && !data.hasEvoGem) {
-          data.hasEvoGem = true;
-          data.evoGems = (data.evoGems || 0) + 1;
-          gemEventMsg = `\n\n💎 イベント発生！\n「進化の宝石」をゲットしたよ！`;
-        } else if (data.stage >= 2) {
-          // 変身後なら未解放スタイルのアイテムをランダムで1つ獲得
-          if (!Array.isArray(data.unlockedStyles)) data.unlockedStyles = ['idol'];
-          const lockedStyles = STYLES.filter(s => !data.unlockedStyles.includes(s.id));
-          if (lockedStyles.length > 0) {
-            const picked = lockedStyles[Math.floor(Math.random() * lockedStyles.length)];
-            data.unlockedStyles.push(picked.id);
-            gemEventMsg = `\n\n${picked.emoji} 新アイテムゲット！\n「${picked.item}」を手に入れて\n【${picked.name}】が解放されたよ！`;
-          }
-        }
-        // EXP加算と進化チェック
-        data.exp += 50;
-        while (data.exp >= data.level * 50) {
-          data.exp -= data.level * 50;
-          data.level++;
-        }
-        const evolved = checkEvolution(h, data);
-        saveState();
-        playSfx('C6', '4n');
-        if (evolved) {
-          showModal('✨', '進化の宝石でしんか！', `${bossName}をたおして\n「進化の宝石」をゲット！\n\n${h.name}が【${STAGE_NAMES[data.stage]}】に進化したよ！\n🪙 +60 / EXP +50${getPartnerMsg}${enemyEvolvedMsg}`);
+        state.coins += 50;
+        if (bossStage === heroData.stage) {
+          const bData = state.chars[boss.id];
+          bData.owned = true;
+          if (!bData.unlockedStages.includes(bossStage)) bData.unlockedStages.push(bossStage);
+          document.getElementById('get-modal-visual').innerHTML = getCharVisualHTML(boss, bossStage, null);
+          document.getElementById('get-modal-msg').textContent = `${boss.name}（${STAGE_NAMES[bossStage]}）をゲットした！`;
+          document.getElementById('get-modal').classList.remove('hidden');
         } else {
-          showModal('🎉', 'しょうり！', `${bossName}をたおしたよ！\n🪙 +60 / EXP +50${getPartnerMsg}${gemEventMsg}${enemyEvolvedMsg}`);
+          showMsg(`勝利！コイン+50！\n（同じ進化段階の相手だとゲットできます）`);
+          showScreen('home');
         }
       } else {
-        showModal('💦', 'ざんねん…', `宝石がいっぱいになっちゃった。\nもういちどちょうせんしよう！${enemyEvolvedMsg}`);
+        showScreen('home');
       }
-      showScreen('screen-home');
     }
 
-    function renderBattleUI() {
-      if (!battle) return;
-      document.getElementById('battle-boss-hp-text').textContent = `${battle.bossHp}/${battle.maxBossHp}`;
-      document.getElementById('battle-boss-hp-bar').style.width = `${(battle.bossHp / battle.maxBossHp) * 100}%`;
-      document.getElementById('battle-score').textContent = battle.score;
-      document.getElementById('battle-chain').textContent = battle.chain;
-      document.getElementById('battle-mp').textContent = battle.mp;
-      document.getElementById('battle-item-count').textContent = state.items.potion || 0;
-      renderBoard();
+    function closeGetModal() {
+      document.getElementById('get-modal').classList.add('hidden');
+      showScreen('home');
     }
 
-    function renderBoard() {
-      const board = document.getElementById('puzzle-board');
-      if (!board || !battle) return;
-      const pairCells = battle.pair ? getPairCells(battle.pair) : [];
-      let html = '';
-      for (let r = 0; r < 10; r++) {
-        for (let c = 0; c < 6; c++) {
-          let cell = battle.grid[r][c];
-          const pCell = pairCells.find(p => p.r === r && p.c === c);
-          if (pCell) cell = { color: pCell.color, hazard: null };
-          if (!cell) {
-            html += `<div class="cell"></div>`;
-          } else {
-            const hz = cell.hazard ? `gem-${cell.hazard}` : '';
-            html += `<div class="cell gem-${cell.color} ${hz}"></div>`;
-          }
-        }
-      }
-      board.innerHTML = html;
-    }
-
-    document.addEventListener('keydown', (e) => {
+    document.addEventListener('keydown', e => {
       if (!battle || !battle.active) return;
-      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
-        e.preventDefault();
-      }
-      if (e.key === 'ArrowLeft') movePair(-1);
-      if (e.key === 'ArrowRight') movePair(1);
-      if (e.key === 'ArrowUp') rotatePair();
-      if (e.key === 'ArrowDown') dropPair();
+      if (e.key === 'ArrowLeft') movePiece(0, -1);
+      if (e.key === 'ArrowRight') movePiece(0, 1);
+      if (e.key === 'ArrowDown') movePiece(1, 0);
+      if (e.key === 'ArrowUp') rotatePiece();
     });
-
-    // スマホ用スワイプ＆タップ操作（パズル盤面）
-    (function setupTouchControls() {
-      const board = document.getElementById('puzzle-board');
-      if (!board) return;
-      let startX = 0, startY = 0;
-      board.addEventListener('touchstart', (e) => {
-        if (!battle || !battle.active) return;
-        const t = e.touches[0];
-        startX = t.clientX;
-        startY = t.clientY;
-      }, { passive: true });
-      board.addEventListener('touchend', (e) => {
-        if (!battle || !battle.active) return;
-        const t = e.changedTouches[0];
-        const dx = t.clientX - startX;
-        const dy = t.clientY - startY;
-        const absX = Math.abs(dx);
-        const absY = Math.abs(dy);
-        if (absX < 18 && absY < 18) {
-          rotatePair(); // タップで回転
-        } else if (absX > absY) {
-          movePair(dx > 0 ? 1 : -1); // 左右スワイプで移動
-        } else if (dy > 20) {
-          dropPair(); // 下スワイプで落下
-        }
-      }, { passive: true });
-    })();
-
-    loadState();
   </script>
 </body>
 </html>
