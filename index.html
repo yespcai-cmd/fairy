@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>FAIRY WORLD</title>
+  <title>キラチェン！ 〜キラキラ変身！みんなの進化図鑑〜</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
   <style>
@@ -36,17 +36,13 @@
   <div class="w-full max-w-md bg-white/90 backdrop-blur rounded-3xl shadow-xl border-4 border-pink-200 overflow-hidden relative min-h-[85vh] flex flex-col">
 
     <!-- タイトル画面 -->
-    <section id="screen-title" class="screen active flex-col items-center justify-center flex-1 p-6 text-center gap-6">
-      <div class="text-5xl mb-1">🧚‍♀️✨</div>
-      <h1 class="text-4xl font-black bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 bg-clip-text text-transparent tracking-wider">
-        FAIRY WORLD
-      </h1>
-      <p class="text-sm font-bold text-gray-600">
-        天使と魔族の相棒と冒険＆パズルバトル！
-      </p>
+    <section id="screen-title" class="screen active flex-col items-center justify-end flex-1 p-6 text-center gap-6 bg-cover bg-center" style="background-image: url('images/title.png');">
       <div class="w-full max-w-xs flex flex-col gap-3 mt-4">
-        <button onclick="startNewGame()" class="btn-candy w-full py-4 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-500 text-white font-black text-lg">
+        <button onclick="startNewGame(false)" class="btn-candy w-full py-4 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-500 text-white font-black text-lg">
           🎮 ゲームスタート
+        </button>
+        <button onclick="startNewGame(true)" class="btn-candy w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-black text-sm">
+          🐣 イージーモードでスタート
         </button>
         <button onclick="loadGame()" class="btn-candy w-full py-3 rounded-2xl bg-amber-100 border-2 border-amber-300 text-amber-800 font-black text-sm">
           💾 セーブデータをよみこむ
@@ -57,8 +53,11 @@
     <!-- ホーム画面 -->
     <section id="screen-home" class="screen flex-col flex-1 p-4 gap-3">
       <div class="flex items-center justify-between bg-pink-50 rounded-2xl px-4 py-2 border border-pink-200">
-        <div class="font-black text-pink-600 text-sm">🪙 <span id="home-coins">0</span></div>
-        <div class="font-black text-purple-600 text-sm">💎 <span id="home-gems">0</span></div>
+        <div class="font-black text-pink-600 text-xs">キラチェン！</div>
+        <div class="flex items-center gap-2">
+          <div class="font-black text-pink-600 text-sm">🪙 <span id="home-coins">0</span></div>
+          <div class="font-black text-purple-600 text-sm">💎 <span id="home-gems">0</span></div>
+        </div>
         <button onclick="saveGame()" class="text-xs font-black bg-white border border-pink-300 text-pink-600 px-3 py-1 rounded-xl">💾 保存</button>
       </div>
 
@@ -162,6 +161,13 @@
 
       <div id="battle-warning" class="text-center text-xs font-black text-rose-600 h-4"></div>
 
+      <!-- イージーモード切り替え（開始時にも選べる） -->
+      <div class="flex items-center justify-center gap-2">
+        <button id="btn-mode-easy" onclick="startBattleWithMode(true)" class="btn-candy px-3 py-1 rounded-xl bg-emerald-400 text-white font-black text-[10px]">
+          🐣 イージー（残り<span id="easy-btn-left">2</span>回）
+        </button>
+      </div>
+
       <!-- パズル盤面 -->
       <div class="flex-1 flex items-center justify-center relative">
         <div id="battle-board" class="grid grid-cols-6 grid-rows-10 gap-0.5 bg-purple-900/10 p-1.5 rounded-2xl border-2 border-purple-200 w-full max-w-[270px] h-[420px] transition-all"></div>
@@ -196,6 +202,11 @@
         <button onclick="endBattle(false, true)" class="text-[10px] font-bold text-gray-400 underline">にげる</button>
       </div>
     </section>
+
+    <!-- フッター -->
+    <footer class="text-center py-1.5 text-[10px] font-bold text-pink-400 bg-white/70 border-t border-pink-100">
+      キラチェン！ 〜キラキラ変身！みんなの進化図鑑〜
+    </footer>
 
     <!-- 図鑑拡大モーダル -->
     <div id="dex-zoom-modal" onclick="closeDexZoom()" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
@@ -266,8 +277,9 @@
     let fallTimer = null;
     let attackTimer = null;
     let synth = null;
+    let easyBtnUsedCount = 0;
 
-    function createInitialState() {
+    function createInitialState(easyMode = false) {
       const chars = {};
       ALL_CHARS.forEach(c => {
         chars[c.id] = {
@@ -285,6 +297,7 @@
       return {
         coins: 100,
         gems: 1,
+        easyMode,
         activeHero: 'hanamiru',
         items: { broom: 1, barrier: 1, slow: 1 },
         chars
@@ -330,8 +343,9 @@
     }
 
     // ====== セーブ・ロード ======
-    function startNewGame() {
-      state = createInitialState();
+    function startNewGame(easyMode = false) {
+      state = createInitialState(easyMode);
+      isEasyMode = easyMode;
       showScreen('home');
     }
     function saveGame() {
@@ -557,6 +571,7 @@
       styleTitle.textContent = '👗 変身スタイル（プリンセス期用）';
       list.appendChild(styleTitle);
 
+      const stylePrice = state.easyMode ? 250 : 500;
       STYLES.forEach(st => {
         const row = document.createElement('div');
         row.className = 'bg-white rounded-2xl p-3 border border-amber-200 flex items-center justify-between';
@@ -565,7 +580,7 @@
             <div class="font-black text-sm">${st.emoji} ${st.name}</div>
             <div class="text-[10px] font-bold text-gray-500">${st.trait}</div>
           </div>
-          <button onclick="buyStyle('${st.id}')" class="btn-candy px-3 py-1.5 rounded-xl bg-amber-400 text-white font-black text-xs">🪙 1000</button>
+          <button onclick="buyStyle('${st.id}')" class="btn-candy px-3 py-1.5 rounded-xl bg-amber-400 text-white font-black text-xs">🪙 ${stylePrice}</button>
         `;
         list.appendChild(row);
       });
@@ -582,10 +597,11 @@
     }
     function buyStyle(styleId) {
       const data = state.chars[state.activeHero];
-      if (state.coins < 1000) return showMsg('コインがたりません！（1000コイン必要）');
+      const stylePrice = state.easyMode ? 250 : 500;
+      if (state.coins < stylePrice) return showMsg(`コインがたりません！（${stylePrice}コイン必要）`);
       if (data.stage < 2) return showMsg('プリンセス期に進化すると買えるよ！');
       if (data.unlockedStyles.includes(styleId)) return showMsg('もう持っています！');
-      state.coins -= 1000;
+      state.coins -= stylePrice;
       data.unlockedStyles.push(styleId);
       data.currentStyle = styleId;
       showMsg('スタイルを解放した！');
@@ -593,20 +609,38 @@
     }
 
     // ====== パズルバトル ======
+    let isEasyMode = false;
+
     function startRandomBattle() {
+      easyBtnUsedCount = 0;
       const candidates = ALL_CHARS.filter(c => c.id !== state.activeHero);
       const boss = candidates[Math.floor(Math.random() * candidates.length)];
-      startBattle(boss);
+      startBattle(boss, state && state.easyMode ? true : isEasyMode);
     }
 
-    function startBattle(boss) {
+    function startBattleWithMode(easy) {
+      if (easy && !(state && state.easyMode)) {
+        if (easyBtnUsedCount >= 2) {
+          return showMsg('イージーモードボタンは1バトル2回までだよ！');
+        }
+        easyBtnUsedCount++;
+      }
+      isEasyMode = easy;
+      const boss = battle && battle.boss ? battle.boss : ALL_CHARS.filter(c => c.id !== state.activeHero)[0];
+      startBattle(boss, easy);
+    }
+
+    function startBattle(boss, easy = false) {
       const heroObj = ALL_CHARS.find(c => c.id === state.activeHero);
       const heroData = state.chars[heroObj.id];
       const bossStage = Math.min(2, heroData.stage + (Math.random() < 0.4 ? 1 : 0));
       const hpScale = [1.0, 1.35, 1.75][bossStage];
       const scaledBossHp = Math.round(boss.baseHp * hpScale);
-      const scaledAttackAmount = boss.baseAtk + bossStage;
+      const baseAtkAmt = boss.baseAtk + bossStage;
+      const scaledAttackAmount = easy ? Math.max(1, Math.floor(baseAtkAmt / 2)) : baseAtkAmt;
       const activeStyle = getActiveStyleObj(heroObj, heroData);
+      const baseFallMs = easy ? 1500 : 750;
+      const atkIntervalMs = easy ? 18000 : 9000;
 
       battle = {
         boss,
@@ -614,66 +648,127 @@
         bossHp: scaledBossHp,
         maxBossHp: scaledBossHp,
         attackAmount: scaledAttackAmount,
+        baseFallMs,
+        easyMode: easy,
         activeStyle,
         diff: DIFFICULTIES[0],
         score: 0,
         chain: 0,
         mp: 0,
         active: true,
+        isResolving: false,
         barrierActive: false,
         grid: Array.from({ length: 10 }, () => Array(6).fill(null)),
         piece: null
       };
 
+      const easyBtn = document.getElementById('btn-mode-easy');
+      const isUnlimitedEasy = state && state.easyMode;
+      const easyLeft = Math.max(0, 2 - easyBtnUsedCount);
+      if (easyBtn) {
+        if (isUnlimitedEasy) {
+          easyBtn.innerHTML = '🐣 イージー（無制限）';
+          easyBtn.disabled = false;
+          easyBtn.className = `btn-candy px-3 py-1 rounded-xl font-black text-[10px] ${easy ? 'bg-emerald-500 text-white ring-2 ring-emerald-300' : 'bg-emerald-100 text-emerald-700'}`;
+        } else {
+          easyBtn.innerHTML = `🐣 イージー（残り<span id="easy-btn-left">${easyLeft}</span>回）`;
+          easyBtn.disabled = easyLeft <= 0;
+          easyBtn.className = `btn-candy px-3 py-1 rounded-xl font-black text-[10px] ${easyLeft <= 0 ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : (easy ? 'bg-emerald-500 text-white ring-2 ring-emerald-300' : 'bg-emerald-100 text-emerald-700')}`;
+        }
+      }
+
       const magicCostEl = document.getElementById('battle-magic-cost');
       if (magicCostEl) magicCostEl.textContent = activeStyle ? activeStyle.magicCost : 30;
+
+      const warnEl = document.getElementById('battle-warning');
+      if (warnEl) warnEl.textContent = '';
       const flashEl = document.getElementById('battle-flash');
       if (flashEl) flashEl.classList.add('hidden');
+
+      clearInterval(fallTimer);
+      clearInterval(attackTimer);
 
       showScreen('battle');
       spawnPiece();
       renderBattleUI();
-      setFallSpeed(750);
-      clearInterval(attackTimer);
-      attackTimer = setInterval(() => { if (battle && battle.active) triggerBossAttack(); }, 9000);
+
+      setFallSpeed(baseFallMs);
+      attackTimer = setInterval(() => triggerBossAttack(), atkIntervalMs);
     }
 
     function setFallSpeed(ms) {
       clearInterval(fallTimer);
-      fallTimer = setInterval(() => { if (battle && battle.active) movePiece(1, 0); }, ms);
+      fallTimer = setInterval(() => {
+        if (!battle || !battle.active || battle.isResolving) return;
+        movePiece(1, 0);
+      }, ms);
     }
 
     function spawnPiece() {
-      const c1 = Math.floor(Math.random() * PUZZLE_COLORS.length);
-      const c2 = Math.floor(Math.random() * PUZZLE_COLORS.length);
-      battle.piece = { r: 0, c: 2, rot: 0, colors: [c1, c2] };
+      battle.piece = {
+        r: 0,
+        c: 2,
+        rot: 0,
+        colors: [
+          Math.floor(Math.random() * PUZZLE_COLORS.length),
+          Math.floor(Math.random() * PUZZLE_COLORS.length)
+        ]
+      };
     }
 
     function getPieceCells(p) {
-      const offsets = [[0, 0], [p.rot === 0 ? 1 : p.rot === 2 ? -1 : 0, p.rot === 1 ? 1 : p.rot === 3 ? -1 : 0]];
-      return offsets.map((off, i) => ({ r: p.r + off[0], c: p.c + off[1], color: p.colors[i] }));
+      if (!p) return [];
+      const offsets = [
+        [0, 1],   // 0: 右
+        [1, 0],   // 1: 下
+        [0, -1],  // 2: 左
+        [-1, 0]   // 3: 上
+      ];
+      const [dr, dc] = offsets[p.rot % 4];
+      return [
+        { r: p.r, c: p.c, color: p.colors[0] },
+        { r: p.r + dr, c: p.c + dc, color: p.colors[1] }
+      ];
     }
 
     function canPlace(p) {
-      return getPieceCells(p).every(cell => cell.r >= 0 && cell.r < 10 && cell.c >= 0 && cell.c < 6 && !battle.grid[cell.r][cell.c]);
+      return getPieceCells(p).every(cell =>
+        cell.r >= 0 && cell.r < 10 &&
+        cell.c >= 0 && cell.c < 6 &&
+        !battle.grid[cell.r][cell.c]
+      );
     }
 
     function movePiece(dr, dc) {
-      if (!battle || !battle.active || !battle.piece) return;
+      if (!battle || !battle.active || battle.isResolving || !battle.piece) return;
       const next = { ...battle.piece, r: battle.piece.r + dr, c: battle.piece.c + dc };
       if (canPlace(next)) {
         battle.piece = next;
-      } else if (dr === 1) {
+        renderBattleBoard();
+      } else if (dr > 0) {
         lockPiece();
       }
-      renderBattleBoard();
     }
 
     function rotatePiece() {
-      if (!battle || !battle.active || !battle.piece) return;
-      const next = { ...battle.piece, rot: (battle.piece.rot + 1) % 4 };
-      if (canPlace(next)) battle.piece = next;
-      renderBattleBoard();
+      if (!battle || !battle.active || battle.isResolving || !battle.piece) return;
+      const nextRot = (battle.piece.rot + 1) % 4;
+      const kicks = [
+        [0, 0],
+        [0, -1],
+        [0, 1],
+        [-1, 0],
+        [1, 0]
+      ];
+      for (const [dr, dc] of kicks) {
+        const next = { ...battle.piece, rot: nextRot, r: battle.piece.r + dr, c: battle.piece.c + dc };
+        if (canPlace(next)) {
+          battle.piece = next;
+          renderBattleBoard();
+          return;
+        }
+      }
+      // 隣に積み上がったブロックがあり縦1列しか隙間がない場合は回転しない
     }
 
     function lockPiece() {
@@ -685,84 +780,95 @@
       battle.piece = null;
       applyGravity();
       battle.chain = 0;
-      resolveMatches();
-      if (battle && battle.active) {
-        spawnPiece();
-        if (!canPlace(battle.piece)) endBattle(false, false);
-      }
+      battle.isResolving = true;
       renderBattleUI();
+      setTimeout(() => resolveMatchesStep(), 180);
     }
 
     function applyGravity() {
       for (let c = 0; c < 6; c++) {
         let writeRow = 9;
         for (let r = 9; r >= 0; r--) {
-          if (battle.grid[r][c] !== null) {
-            if (r !== writeRow) {
-              battle.grid[writeRow][c] = battle.grid[r][c];
-              battle.grid[r][c] = null;
-            }
+          if (battle.grid[r][c]) {
+            const temp = battle.grid[r][c];
+            battle.grid[r][c] = null;
+            battle.grid[writeRow][c] = temp;
             writeRow--;
           }
         }
       }
     }
 
-    function resolveMatches() {
-      let loopGuard = 0;
-      while (battle && battle.active && loopGuard < 10) {
-        loopGuard++;
-        const visited = Array.from({ length: 10 }, () => Array(6).fill(false));
-        const toClear = [];
+    function resolveMatchesStep() {
+      if (!battle || !battle.active) return;
 
-        for (let r = 0; r < 10; r++) {
-          for (let c = 0; c < 6; c++) {
-            const cell = battle.grid[r][c];
-            if (!cell || cell.hazard || visited[r][c]) continue;
-            const color = cell.color;
-            const group = [];
-            const queue = [[r, c]];
-            visited[r][c] = true;
+      const visited = Array.from({ length: 10 }, () => Array(6).fill(false));
+      const toClear = [];
 
-            while (queue.length > 0) {
-              const [cr, cc] = queue.shift();
-              group.push([cr, cc]);
-              const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
-              for (const [dr, dc] of dirs) {
-                const nr = cr + dr;
-                const nc = cc + dc;
-                if (nr >= 0 && nr < 10 && nc >= 0 && nc < 6 && !visited[nr][nc]) {
-                  const nCell = battle.grid[nr][nc];
-                  if (nCell && !nCell.hazard && nCell.color === color) {
-                    visited[nr][nc] = true;
-                    queue.push([nr, nc]);
-                  }
+      for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 6; c++) {
+          const cell = battle.grid[r][c];
+          if (!cell || cell.hazard || visited[r][c]) continue;
+          const color = cell.color;
+          const group = [];
+          const queue = [[r, c]];
+          visited[r][c] = true;
+
+          while (queue.length > 0) {
+            const [cr, cc] = queue.shift();
+            group.push([cr, cc]);
+            const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+            for (const [dr, dc] of dirs) {
+              const nr = cr + dr;
+              const nc = cc + dc;
+              if (nr >= 0 && nr < 10 && nc >= 0 && nc < 6 && !visited[nr][nc]) {
+                const nCell = battle.grid[nr][nc];
+                if (nCell && !nCell.hazard && nCell.color === color) {
+                  visited[nr][nc] = true;
+                  queue.push([nr, nc]);
                 }
               }
             }
+          }
 
-            if (group.length >= 4) {
-              toClear.push(...group);
-            }
+          if (group.length >= 4) {
+            toClear.push(...group);
           }
         }
+      }
 
-        if (toClear.length === 0) break;
+      if (toClear.length === 0) {
+        battle.isResolving = false;
+        spawnPiece();
+        if (!canPlace(battle.piece)) endBattle(false, false);
+        renderBattleUI();
+        return;
+      }
 
-        // 消去＆隣接するおじゃまブロックも一緒に消す
-        const clearSet = new Set(toClear.map(([r, c]) => `${r},${c}`));
-        const hazardToClear = [];
-        for (const [r, c] of toClear) {
-          const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
-          for (const [dr, dc] of dirs) {
-            const nr = r + dr;
-            const nc = c + dc;
-            if (nr >= 0 && nr < 10 && nc >= 0 && nc < 6 && battle.grid[nr][nc] && battle.grid[nr][nc].hazard) {
-              hazardToClear.push([nr, nc]);
-            }
+      // 消去＆隣接するおじゃまブロックも一緒に消す
+      const clearSet = new Set(toClear.map(([r, c]) => `${r},${c}`));
+      const hazardToClear = [];
+      for (const [r, c] of toClear) {
+        const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        for (const [dr, dc] of dirs) {
+          const nr = r + dr;
+          const nc = c + dc;
+          if (nr >= 0 && nr < 10 && nc >= 0 && nc < 6 && battle.grid[nr][nc] && battle.grid[nr][nc].hazard) {
+            hazardToClear.push([nr, nc]);
           }
         }
-        hazardToClear.forEach(([r, c]) => clearSet.add(`${r},${c}`));
+      }
+      hazardToClear.forEach(([r, c]) => clearSet.add(`${r},${c}`));
+
+      // まず消えるブロックを光らせて見せる
+      clearSet.forEach(key => {
+        const [r, c] = key.split(',').map(Number);
+        if (battle.grid[r][c]) battle.grid[r][c].clearing = true;
+      });
+      renderBattleBoard();
+
+      setTimeout(() => {
+        if (!battle || !battle.active) return;
 
         clearSet.forEach(key => {
           const [r, c] = key.split(',').map(Number);
@@ -781,14 +887,45 @@
         battle.mp = Math.min(100, battle.mp + Math.round(cleared * 3 * mpMult));
         playSfx(battle.chain > 1 ? 'A5' : 'G5', '16n');
 
-        if (battle.bossHp <= 0) {
-          endBattle(true, false);
-          break;
+        const warnEl = document.getElementById('battle-warning');
+        if (warnEl && battle.chain > 1) {
+          warnEl.textContent = `✨ ${battle.chain}れんさ！ ${dmg}ダメージ！`;
         }
 
-        // 重力落下して次の連鎖をチェック
-        applyGravity();
-      }
+        // 3連鎖以上で変身アイテム（スタイル）をランダムにゲット（所持済みなら500コイン）
+        if (battle.chain >= 3) {
+          const heroData = state.chars[state.activeHero];
+          const pickedStyle = STYLES[Math.floor(Math.random() * STYLES.length)];
+          if (!heroData.unlockedStyles) heroData.unlockedStyles = [];
+          if (!heroData.unlockedStyles.includes(pickedStyle.id)) {
+            heroData.unlockedStyles.push(pickedStyle.id);
+            if (warnEl) {
+              warnEl.textContent = `🎁 ${battle.chain}れんさ！${pickedStyle.emoji}${pickedStyle.item}（${pickedStyle.name}）ゲット！`;
+            }
+          } else {
+            state.coins += 500;
+            if (warnEl) {
+              warnEl.textContent = `🪙 ${battle.chain}れんさ！所持済みのため500コインゲット！`;
+            }
+          }
+        }
+
+        renderBattleUI();
+
+        if (battle.bossHp <= 0) {
+          battle.isResolving = false;
+          endBattle(true, false);
+          return;
+        }
+
+        // 消えた様子を少し見せてから重力落下→次の連鎖をチェック
+        setTimeout(() => {
+          if (!battle || !battle.active) return;
+          applyGravity();
+          renderBattleBoard();
+          setTimeout(() => resolveMatchesStep(), 320);
+        }, 280);
+      }, 260);
     }
 
     function triggerBossAttack() {
@@ -858,8 +995,9 @@
         }
       } else if (bossId === 'nightmare') {
         // しばらく落下スピードが早くなる＋おじゃま
-        setFallSpeed(400);
-        setTimeout(() => { if (battle && battle.active) setFallSpeed(750); }, 5000);
+        const base = battle.baseFallMs || 750;
+        setFallSpeed(Math.round(base * 0.55));
+        setTimeout(() => { if (battle && battle.active) setFallSpeed(base); }, 5000);
         placeRandomHazards(Math.max(1, amt - 1));
       } else if (bossId === 'leafguard') {
         // 一番下の段におじゃま
@@ -901,14 +1039,15 @@
         }
         const flashEl = document.getElementById('battle-flash');
         if (flashEl) flashEl.classList.add('hidden');
-        setFallSpeed(750);
+        setFallSpeed(battle.baseFallMs || 750);
         warnEl.textContent = '🧹 おじゃま＆状態異常をぜんぶ消した！';
       } else if (itemId === 'barrier') {
         battle.barrierActive = true;
         warnEl.textContent = '🛡️ バリアを展開！次の妨害を防ぐよ！';
       } else if (itemId === 'slow') {
-        setFallSpeed(1150);
-        setTimeout(() => { if (battle && battle.active) setFallSpeed(750); }, 6000);
+        const base = battle.baseFallMs || 750;
+        setFallSpeed(Math.round(base * 1.5));
+        setTimeout(() => { if (battle && battle.active) setFallSpeed(base); }, 6000);
         warnEl.textContent = '⏳ 落下スピードがゆっくりになった！';
       }
       setTimeout(() => { if (warnEl) warnEl.textContent = ''; }, 2500);
@@ -931,7 +1070,7 @@
       // 状態異常（フラッシュ・高速落下）も解除
       const flashEl = document.getElementById('battle-flash');
       if (flashEl) flashEl.classList.add('hidden');
-      setFallSpeed(750);
+      setFallSpeed(battle.baseFallMs || 750);
 
       battle.bossHp = Math.max(0, battle.bossHp - dmg);
       playSfx('C6', '8n');
@@ -973,7 +1112,11 @@
           if (pCell) {
             cls += PUZZLE_COLORS[pCell.color];
           } else if (battle.grid[r][c]) {
-            cls += battle.grid[r][c].hazard ? 'bg-gray-500' : PUZZLE_COLORS[battle.grid[r][c].color];
+            if (battle.grid[r][c].clearing) {
+              cls += 'bg-white ring-2 ring-amber-300 scale-95 transition-all';
+            } else {
+              cls += battle.grid[r][c].hazard ? 'bg-gray-500' : PUZZLE_COLORS[battle.grid[r][c].color];
+            }
           } else {
             cls += 'bg-white/60';
           }
@@ -998,15 +1141,15 @@
           heroData.hasEvoGem = true;
           gotGemMsg = '\n✨ 進化ジュエルをゲットした！ホームで進化できるよ！';
         }
-        if (bossStage === heroData.stage) {
-          const bData = state.chars[boss.id];
+        const bData = state.chars[boss.id];
+        if (bossStage === 0 && !bData.owned) {
           bData.owned = true;
-          if (!bData.unlockedStages.includes(bossStage)) bData.unlockedStages.push(bossStage);
-          document.getElementById('get-modal-visual').innerHTML = getCharVisualHTML(boss, bossStage, null);
-          document.getElementById('get-modal-msg').textContent = `${boss.name}（${STAGE_NAMES[bossStage]}）をゲットした！${gotGemMsg}`;
+          if (!bData.unlockedStages.includes(0)) bData.unlockedStages.push(0);
+          document.getElementById('get-modal-visual').innerHTML = getCharVisualHTML(boss, 0, null);
+          document.getElementById('get-modal-msg').textContent = `${boss.name}（${STAGE_NAMES[0]}）をゲットした！${gotGemMsg}`;
           document.getElementById('get-modal').classList.remove('hidden');
         } else {
-          showMsg(`勝利！コイン+50！${gotGemMsg}\n（同じ進化段階の相手だとゲットできます）`);
+          showMsg(`勝利！コイン+50！${gotGemMsg}\n（ようせい期の持っていない相手だとゲットできます）`);
           showScreen('home');
         }
       } else {
